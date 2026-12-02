@@ -114,3 +114,37 @@ explorations:
               na economia inteira.
             source_ids: [wb-oil-rents, wb-fuel-exports]
         look: Clique em outro país da lista do ranking e abra "Do que vive a economia" no painel dele para comparar.
+  - id: brasil-china
+    question: O que o Brasil vende para a China?
+    sources:
+      - {id: baci, title: "CEPII, BACI: comércio internacional por produto", url: "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37", license: Etalab 2.0, retrieved: 2026-12-02}
+      - {id: mdic-sh, title: "MDIC/Secex, tabela NCM_SH (nomes das posições do SH em português)", url: "https://balanca.mdic.gov.br/balanca/bd/tabelas/NCM_SH.csv", license: CC BY-ND 3.0, retrieved: 2026-12-02}
+    steps:
+      - title: Com quem o Brasil mais negocia
+        year: null
+        layer: content
+        rank: null
+        country: BR
+        view: {lat: 5, lng: 10, altitude: 2.6}
+        sections:
+          - text: >-
+              O botão "Comércio" do painel do Brasil liga no globo as linhas para os maiores parceiros comerciais do país: para onde vão as
+              exportações e de onde vêm as importações, com base no BACI, a base de comércio internacional do CEPII.
+            source_ids: [baci]
+        look: Ligue "Comércio" no painel e veja onde a China aparece na lista ao lado do mapa.
+      - title: O que vai e o que vem
+        year: null
+        layer: content
+        rank: null
+        country: BR
+        view: {lat: 5, lng: 10, altitude: 2.6}
+        sections:
+          - text: >-
+              Clicando na China na lista do comércio, abre o detalhe daquele parceiro: os produtos que o Brasil vende para a China e os que
+              compra dela, cada um com a fatia do fluxo e o valor em dólares.
+            source_ids: [baci]
+          - text: >-
+              Os nomes dos produtos são os da tabela oficial do MDIC, copiados sem alteração. Cada nome é uma posição do Sistema Harmonizado,
+              a classificação de mercadorias usada nas alfândegas do mundo todo.
+            source_ids: [mdic-sh]
+        look: Compare os produtos dos dois lados e depois abra o detalhe de outro parceiro, como os Estados Unidos.

@@ -192,3 +192,14 @@ class CountryTechOut(BaseModel):
     year: int | None  # null when the country has no BACI data (then products and sources are empty)
     products: list[TechProduct]  # HS in the order above, export before import; only flows with trade
     sources: list[Source]
+
+
+class PartnerTrade(BaseModel):  # v1.18 (spec 046, CR-020)
+    iso2: str
+    partner: str
+    year: int
+    exports_usd: float | None  # iso2 -> partner
+    imports_usd: float | None  # partner -> iso2
+    top_exports: list[TradeProduct]
+    top_imports: list[TradeProduct]
+    sources: list[Source]

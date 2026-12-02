@@ -1,5 +1,7 @@
 """BACI trade ETL (spec 029 phase 2) -> data_out/trade.json: per country, total exports and imports, top 10 exports by HS
-4 digits, top 10 destinations and top 10 origins, each with its share.
+4 digits, top 10 destinations and top 10 origins, each with its share. Spec 046 (v1.18): for each of those partners, the top 10
+products each way (`partners`), from a second pass over the same CSV restricted to the pairs needed (one pass over every pair
+would hold ~10 M (exporter, importer, product) sums in memory).
 
 Read 2026-11-16: https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37 -- "Licence: Etalab 2.0", "Last update:
 January 30, 2026", "This is the 202601 version"; HS92 (1995-2024) ... HS22 (2022-2024). Etalab 2.0 lets anyone reuse,
@@ -141,6 +143,49 @@ def aggregate(lines: Any, iso: dict[str, str], labels: dict[str, str]) -> dict[s
     return out
 
 
+def partner_pairs(countries: dict[str, dict[str, Any]]) -> set[tuple[str, str]]:
+    """spec 046: (exporter, importer) flows needed: both directions between each country and its top destinations and origins."""
+    pairs: set[tuple[str, str]] = set()
+    for c, x in countries.items():
+        for partner in {d["iso2"] for d in x["top_destinations"]} | {o["iso2"] for o in x["top_origins"]}:
+            pairs |= {(c, partner), (partner, c)}
+    return pairs
+
+
+def pair_products(lines: Any, iso: dict[str, str], pairs: set[tuple[str, str]]) -> dict[tuple[str, str], dict[str, float]]:
+    """spec 046, second pass: (exporter, importer) -> {hs4: thousand USD}, only for `pairs`."""
+    flows: dict[tuple[str, str], dict[str, float]] = defaultdict(lambda: defaultdict(float))
+    it = iter(lines)
+    head = next(it)
+    ci, cj, ck, cv = (head.index(c) for c in ("i", "j", "k", "v"))
+    for row in it:
+        pair = (iso.get(row[ci], ""), iso.get(row[cj], ""))
+        if pair in pairs:
+            flows[pair][row[ck].zfill(6)[:4]] += float(row[cv])
+    return flows
+
+
+def _side(flow: dict[str, float] | None, labels: dict[str, str]) -> tuple[float | None, list[dict[str, Any]]]:
+    """One direction of a pair: total (USD) and top products; no flow at all = (None, [])."""
+    total = sum(flow.values()) if flow else 0.0
+    if not flow or total <= 0:
+        return None, []
+    return round(total * 1000, 0), [{"hs": k, "label": labels[k], "value_usd": v, "share": s} for k, v, s in _top(flow, total)]
+
+
+def add_partners(countries: dict[str, dict[str, Any]], flows: dict[tuple[str, str], dict[str, float]],
+                 labels: dict[str, str]) -> None:
+    """spec 046: countries[c]["partners"][p] = what goes from c to p and what comes from p to c."""
+    for c, x in countries.items():
+        partners = {d["iso2"] for d in x["top_destinations"]} | {o["iso2"] for o in x["top_origins"]}
+        x["partners"] = {}
+        for partner in sorted(partners):
+            exports, top_exports = _side(flows.get((c, partner)), labels)
+            imports, top_imports = _side(flows.get((partner, c)), labels)
+            x["partners"][partner] = {"exports_usd": exports, "imports_usd": imports,
+                                      "top_exports": top_exports, "top_imports": top_imports}
+
+
 def run() -> None:
     s = get_etl_settings()
     zf, ncm = s.cache_dir / "baci" / ZIP_URL.rsplit("/", 1)[-1], s.cache_dir / "mdic" / "NCM_SH.csv"
@@ -160,6 +205,10 @@ def run() -> None:
         print(f"aggregating {years[year]}")
         with z.open(years[year]) as fh:
             countries = aggregate(csv.reader(io.TextIOWrapper(fh, "utf-8", newline="")), iso, labels)
+        pairs = partner_pairs(countries)
+        print(f"products by partner (second pass) for {len(pairs)} flows")
+        with z.open(years[year]) as fh:
+            add_partners(countries, pair_products(csv.reader(io.TextIOWrapper(fh, "utf-8", newline="")), iso, pairs), labels)
     payload = {"sources": SOURCES, "retrieved_at": retrieved.isoformat(), "year": year, "countries": countries}
     (s.out_dir / "trade.json").write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"wrote data_out/trade.json: {year}, {len(countries)} countries")

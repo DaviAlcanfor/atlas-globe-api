@@ -59,7 +59,7 @@ Prefixo `/v1`. Todos são `GET`, exceto `POST /chat`, que só existe quando `CHA
 | `/countries/{iso2}/subdivisions` | estados e províncias com bandeira e DDD |
 | `/countries/{iso2}/ideologies` · `/ideologies/{id}` | correntes políticas ligadas ao país · a corrente no mundo |
 | `/countries/{iso2}/news?limit=` · `/news?region=&type=&lang=&country=` | manchetes geopolíticas do país · do mundo, com filtros |
-| `/countries/{iso2}/trade` · `/countries/{iso2}/tech` | exportações e importações por produto e parceiro · comércio de tecnologia (chips, computadores, aeronaves) |
+| `/countries/{iso2}/trade` · `/countries/{iso2}/trade/{partner}` · `/countries/{iso2}/tech` | exportações e importações por produto e parceiro · produtos em cada sentido com um dos maiores parceiros (v1.18) · comércio de tecnologia (chips, computadores, aeronaves) |
 | `/countries/{iso2}/organizations` · `/organizations` | organizações de que o país faz ou fez parte · todas, com membros e datas |
 | `/countries/{iso2}/nobel` | laureados do Nobel ligados ao país |
 | `/live/events` | terremotos e eventos naturais recentes |

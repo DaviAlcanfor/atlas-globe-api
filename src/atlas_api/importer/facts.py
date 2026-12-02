@@ -33,6 +33,7 @@ from atlas_api.db.models import (
     CountryFacts,
     CountryHistory,
     CountryLanguage,
+    CountryPartnerTrade,
     CountryTechTrade,
     CountryTrade,
     CurrencyStat,
@@ -262,7 +263,8 @@ def import_briefs(session: Session, path: Path, known: set[str | None]) -> int:
 
 
 def import_trade(session: Session, path: Path) -> int:
-    """spec 029 phase 2: data_out/trade.json (etl baci) -> country_trade + country_tech_trade (spec 041), both rebuilt + its source rows. Touches only these.
+    """spec 029 phase 2: data_out/trade.json (etl baci) -> country_trade + country_tech_trade (spec 041) + country_partner_trade
+    (spec 046), all rebuilt + its source rows. Touches only these.
     Countries that are not polities (territories, e.g. HK) are not stored; they still appear as partners of others."""
     data = json.loads(path.read_text(encoding="utf-8"))
     retrieved = datetime.fromisoformat(data["retrieved_at"])
@@ -272,7 +274,8 @@ def import_trade(session: Session, path: Path) -> int:
     ids = [x["id"] for x in data["sources"]]
     session.execute(delete(CountryTrade))
     session.execute(delete(CountryTechTrade))
-    rows = [{"iso2": iso2, "year": data["year"], "source_ids": ids, **{k: v for k, v in x.items() if k != "tech"}}
+    session.execute(delete(CountryPartnerTrade))
+    rows = [{"iso2": iso2, "year": data["year"], "source_ids": ids, **{k: v for k, v in x.items() if k not in ("tech", "partners")}}
             for iso2, x in data["countries"].items() if iso2 in known]
     if rows:
         session.execute(insert(CountryTrade), rows)
@@ -280,6 +283,10 @@ def import_trade(session: Session, path: Path) -> int:
             for iso2, x in data["countries"].items() if iso2 in known and x.get("tech")]
     if tech:
         session.execute(insert(CountryTechTrade), tech)
+    by_partner = [{"iso2": iso2, "partner": partner, "year": data["year"], "source_ids": ids, **flows}
+                  for iso2, x in data["countries"].items() if iso2 in known for partner, flows in (x.get("partners") or {}).items()]
+    if by_partner:
+        session.execute(insert(CountryPartnerTrade), by_partner)
     session.flush()
     return len(rows)
 

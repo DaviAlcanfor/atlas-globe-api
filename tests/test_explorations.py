@@ -42,7 +42,7 @@ def test_present_steps_quote_no_numbers_and_name_real_countries() -> None:
 
 def test_endpoints(api_client: TestClient) -> None:
     listed = ExplorationList.model_validate(api_client.get("/v1/explorations").json())
-    assert [e.id for e in listed.items] == ["europa-1914", "economia-petroleo"]  # curation order
+    assert [e.id for e in listed.items] == ["europa-1914", "economia-petroleo", "brasil-china"]  # curation order
 
     r = api_client.get("/v1/explorations/europa-1914")
     assert r.status_code == 200 and "etag" in r.headers

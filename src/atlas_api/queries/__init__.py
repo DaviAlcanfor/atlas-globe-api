@@ -18,6 +18,7 @@ from atlas_api.db.models import (
     CountryBrief,
     CountryFacts,
     CountryHistory,
+    CountryPartnerTrade,
     CountryTechTrade,
     CountryTrade,
     CurrencyStat,
@@ -90,6 +91,7 @@ from atlas_api.schemas import (
     NewsList,
     NobelPrizeOut,
     OrganizationList,
+    PartnerTrade,
     Party,
     PartyRef,
     PersonList,
@@ -740,6 +742,16 @@ def get_trade(s: Session, iso2: str) -> CountryTradeOut | None:
         "year": t.year, "exports_usd": t.exports_usd, "imports_usd": t.imports_usd, "top_exports": t.top_exports,
         "top_destinations": t.top_destinations, "top_origins": t.top_origins,
         "sources": _sources(s, set(t.source_ids))})
+
+
+def get_partner_trade(s: Session, iso2: str, partner: str) -> PartnerTrade | None:
+    """spec 046 (v1.18): products each way with one of the country's top partners; None outside that cut (not "no trade")."""
+    t = s.get(CountryPartnerTrade, (iso2, partner))
+    if t is None:
+        return None
+    return PartnerTrade.model_validate({
+        "iso2": t.iso2, "partner": t.partner, "year": t.year, "exports_usd": t.exports_usd, "imports_usd": t.imports_usd,
+        "top_exports": t.top_exports, "top_imports": t.top_imports, "sources": _sources(s, set(t.source_ids))})
 
 
 def get_tech(s: Session, iso2: str) -> CountryTechOut | None:

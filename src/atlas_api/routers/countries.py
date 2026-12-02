@@ -19,6 +19,7 @@ from atlas_api.schemas import (
     CountryTradeOut,
     LeaderList,
     LeaderRole,
+    PartnerTrade,
     PersonDomain,
     PersonList,
     SubdivisionList,
@@ -118,6 +119,17 @@ def get_trade(db: DbSession, iso2: Annotated[str, Path(pattern=r"^[A-Z]{2}$")]) 
     t = queries.get_trade(db, iso2)
     if t is None:
         raise NotFoundError(f"No BACI trade data for {iso2}")
+    return t
+
+
+@router.get("/{iso2}/trade/{partner}")  # v1.18 (spec 046, CR-020)
+def get_partner_trade(db: DbSession, iso2: Annotated[str, Path(pattern=r"^[A-Z]{2}$")],
+                      partner: Annotated[str, Path(pattern=r"^[A-Z]{2}$")]) -> PartnerTrade:
+    if not queries.country_exists(db, iso2):
+        raise NotFoundError(f"Unknown country {iso2}")
+    t = queries.get_partner_trade(db, iso2, partner)
+    if t is None:  # a declared cut: only the country's top 10 destinations and origins are kept
+        raise NotFoundError(f"{partner} is not among the top trade partners of {iso2}")
     return t
 
 

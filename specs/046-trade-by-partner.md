@@ -1,5 +1,5 @@
 # 046 — Comércio por parceiro: o que um país vende para outro
-Status: approved | Contrato: v1.18 (CR-020) | Web: atlas-web/specs/046-trade-by-partner.md | Plano: §2.1 ("O que o Brasil vende para a China?")
+Status: done local (deploy pendente) | Contrato: v1.18 (CR-020) | Web: atlas-web/specs/046-trade-by-partner.md | Plano: §2.1 ("O que o Brasil vende para a China?")
 
 ## Por quê
 A pergunta do plano não tem resposta com os dados atuais: `GET /v1/countries/{iso2}/trade` traz os principais produtos e os principais
@@ -28,9 +28,10 @@ clicar num parceiro da legenda do comércio abre o que vai e vem com ele; explor
 números da API na hora (o texto não cita números).
 
 ## Tarefas
-- [ ] CR-020 aplicada pelo dono
-- [ ] ETL + migração + importador + rota + testes (fixture BACI pequena, sem rede)
-- [ ] web: detalhe do parceiro + exploração guiada
+- [x] CR-020 aplicada (contrato v1.18)
+- [x] ETL (segunda passada no CSV, ~6 mil fluxos, +~10 s) + migração 0027 + importador + rota + testes
+- [x] web: detalhe do parceiro + exploração guiada `brasil-china` (content/explorations.yaml)
+- [ ] produção: deploy + `import-trade` + `import-content` (precisa da URL do banco de produção)
 
 ## Decisões abertas
 - Recorte de 10 parceiros × 10 produtos (tamanho × cobertura).
