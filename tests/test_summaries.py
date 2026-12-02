@@ -1,5 +1,5 @@
-"""spec 022: the country summary formula (offline) and the guard on the AI rewording."""
-from etl.ai.summaries import big, first_sentence, keeps_facts, template
+"""spec 022: the country summary formula (offline) and the endpoint."""
+from etl.ai.summaries import big, first_sentence, template
 
 
 def _facts(**kw: object) -> dict[str, object]:
@@ -23,13 +23,6 @@ def test_formula_uses_only_the_facts_it_has() -> None:
 def test_helpers() -> None:
     assert big(214_211_951) == "214 milhões" and big(2.3e12) == "2,3 trilhões" and big(1_000_000) == "1 milhão" and big(950) == "950"
     assert first_sentence("O Japão (japonês: 日本) é um país insular no leste da Ásia. Segunda frase.") == "O Japão é um país insular no leste da Ásia."
-
-
-def test_rewording_may_not_change_numbers() -> None:
-    old = {"tldr": "Tem 214 milhões de habitantes (2026).", "now": "Inflação de 5% (2025)."}
-    assert keeps_facts({"tldr": "Sua população é de 214 milhões (2026).", "now": "A inflação foi de 5% em 2025."}, old)
-    assert not keeps_facts({"tldr": "Tem 215 milhões de habitantes (2026).", "now": ""}, old)  # changed figure
-    assert not keeps_facts({"tldr": "", "now": "Inflação de 5% (2025)."}, old)
 
 
 def test_brief_endpoint(api_client) -> None:  # type: ignore[no-untyped-def]

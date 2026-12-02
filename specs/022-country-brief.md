@@ -17,3 +17,7 @@ Fica para depois: a parte "acontecendo agora" com notícias (spec 008).
 ## Tarefas
 - [x] ETL + testes (fórmula, números, guarda da redação)
 - [x] migração 0016, `import-facts`, `GET /v1/countries/{iso2}/brief`, CR-007
+
+## Atualização 2026-12-02
+A reescrita por IA (GPT-6 Luna) e a checagem `keeps_facts()` foram removidas: a checagem só comparava números e não garantia os fatos
+(plano de evolução §5.1, opção A). O texto é só a fórmula; `method` = `"template"`. Ver `docs/plano-evolucao-cruzamento.md` na raiz do monorepo.
