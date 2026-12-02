@@ -523,3 +523,18 @@ Why a Q-id endpoint: most map entities (Cliopatria) are not rows of `polities`; 
 Clients must show `attribution` with links to `url` and `license_url`. No image is served (each image has its own licence).
 Data: Wikipedia REST `page/summary` (text CC BY-SA 4.0), table `polity_summaries` (migration 0025, additive), `etl wikipedia-polities`
 + `import-polity-summaries`.
+
+## CR-019: editorial explorations (spec 045, 2026-12-02) — PROPOSTA, aguarda aprovação do dono
+Additive; two new read-only endpoints. Exact shapes: `specs/045-editorial-explorations.md` (API repo), "Contract delta".
+```
+GET /v1/explorations       -> { items: ExplorationSummary[] }
+GET /v1/explorations/{id}  -> Exploration          // unknown id -> 404
+```
+Every `ExplorationSection` carries `source_ids`; the importer refuses a section without a source.
+
+## CR-020: trade with one partner (spec 046, 2026-12-02) — PROPOSTA, aguarda aprovação do dono
+Additive; one new read-only endpoint. Exact shape: `specs/046-trade-by-partner.md` (API repo), "Contract delta".
+```
+GET /v1/countries/{iso2}/trade/{partner} -> PartnerTrade   // partner outside the country's top 10 -> 404
+```
+Data: BACI (CEPII), Etalab 2.0, the same source as spec 029; no new collection.
