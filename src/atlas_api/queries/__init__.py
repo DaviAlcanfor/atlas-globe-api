@@ -1,25 +1,23 @@
-"""All read queries (SQLAlchemy ORM, bound parameters only). Each function takes a Session and
-returns contract (Pydantic) models, so routers stay thin. Business rules live in `rules.py`.
+"""Read queries (SQLAlchemy ORM, bound parameters only). Each function takes a Session and
+returns contract (Pydantic) models, so routers stay thin. Business rules live in `domain/rules.py`.
+
+Opening a country lives in `countries.py`; shared row -> contract converters in `common.py`. The rest is still here and
+moves only when a journey needs it (docs/plano-evolucao.md §6.3).
 """
 
 import logging
 import unicodedata
-from datetime import UTC, date, datetime, timedelta
-from functools import lru_cache
-from pathlib import Path
+from datetime import date, datetime, timedelta
 from typing import Any
 
-import yaml
 from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import Session, aliased, selectinload
 
 from atlas_api.db.models import (
-    Capital,
     Composition,
     CountryBrief,
     CountryFacts,
     CountryHistory,
-    CountryLanguage,
     CountryTechTrade,
     CountryTrade,
     CurrencyStat,
@@ -53,14 +51,16 @@ from atlas_api.db.models import (
     Subdivision,
     Succession,
 )
-from atlas_api.domain.rules import has_content, name_as_of
+from atlas_api.domain.rules import name_as_of
+from atlas_api.queries.common import _event, _politics, _source, _ts
+from atlas_api.queries.countries import _curated_memberships, _memberships
+from atlas_api.queries.countries import country_exists as country_exists
+from atlas_api.queries.countries import get_country as get_country
+from atlas_api.queries.countries import list_countries as list_countries
 from atlas_api.schemas import (
-    CapitalCoord,
-    Clues,
     CompareIndicator,
     CompositionOut,
     CountryBriefOut,
-    CountryDetail,
     CountryEconomy,
     CountryIdeologies,
     CountryIdeology,
@@ -68,11 +68,9 @@ from atlas_api.schemas import (
     CountryNobel,
     CountryOrganizations,
     CountryProfile,
-    CountrySummary,
     CountryTechOut,
     CountryTradeOut,
     Counts,
-    Currency,
     CurrencyDetail,
     CurrencyHistory,
     CurrencyStats,
@@ -84,12 +82,9 @@ from atlas_api.schemas import (
     Image,
     IndicatorCatalog,
     IndicatorRanking,
-    Language,
-    LanguageSpoken,
     Link,
     LiveEventList,
     LiveEventOut,
-    Marker,
     NamePeriod,
     NewsItemOut,
     NewsList,
@@ -99,11 +94,9 @@ from atlas_api.schemas import (
     PartyRef,
     PersonList,
     Point,
-    Politics,
     PolityDetail,
     PolityList,
     PolitySummary,
-    Population,
     ProfileGroup,
     ProfileIndicator,
     RankedIndicator,
@@ -113,7 +106,6 @@ from atlas_api.schemas import (
     SearchItem,
     Share,
     SnapshotInfo,
-    Speakers,
     SubdivisionHdi,
     SubdivisionHead,
     SubdivisionList,
@@ -123,7 +115,6 @@ from atlas_api.schemas import (
     YearValue,
 )
 from atlas_api.schemas import CountryHistory as CountryHistoryOut
-from atlas_api.schemas import Event as EventOut
 from atlas_api.schemas import GlossaryTerm as GlossaryTermOut
 from atlas_api.schemas import HistoryEvent as HistoryEventOut
 from atlas_api.schemas import IdeologyFigure as IdeologyFigureOut
@@ -148,41 +139,10 @@ from atlas_api.schemas.polities import WikipediaSummary
 
 log = logging.getLogger("atlas_api")
 YEAR_MIN = -3400  # ponytail: fixed lower bound of the slider = first Cliopatria year (spec 012); move to config if it ever changes
-MARKERS_FILE = Path("content/markers.yaml")
 
 
 def year_max() -> int:
     return date.today().year
-
-
-def _ts(dt: datetime | None) -> str | None:
-    return dt.astimezone(UTC).isoformat().replace("+00:00", "Z") if dt else None
-
-
-def _source(s: Source) -> SourceOut:
-    return SourceOut(id=s.id, title=s.title, url=s.url, license=s.license,
-                     retrieved_at=_ts(s.retrieved_at))
-
-
-def _event(e: Event) -> EventOut:
-    return EventOut(id=e.id, year_start=e.year_start, year_end=e.year_end, precision=e.precision,
-                    title=e.title, summary=e.summary, kind=e.kind,
-                    source_ids=sorted(s.id for s in e.sources))
-
-
-def _politics(p: Polity) -> Politics | None:
-    if not (p.politics_system or p.politics_note or p.politics_updated_at):
-        return None
-    return Politics(system=p.politics_system, note=p.politics_note, updated_at=_ts(p.politics_updated_at))
-
-
-@lru_cache
-def load_markers() -> dict[str, Marker]:
-    if not MARKERS_FILE.exists():
-        log.warning("%s not found: no micro-state markers will be served", MARKERS_FILE)
-        return {}
-    raw = yaml.safe_load(MARKERS_FILE.read_text(encoding="utf-8")) or {}
-    return {str(k): Marker(lat=v["lat"], lng=v["lng"]) for k, v in raw.items()}
 
 
 def ping(s: Session) -> None:
@@ -214,109 +174,6 @@ def get_meta(s: Session) -> MetaOut:
 
 
 # --- countries ------------------------------------------------------------------------------
-
-
-def _regime(p: Polity, f: CountryFacts | None) -> str | None:
-    """Wikidata regime (spec 004) overrides the legacy, unverified seed text."""
-    return f.regime if f and f.regime_id else p.regime
-
-
-def _capital_coords(s: Session) -> dict[str, list[CapitalCoord]]:
-    """iso2 -> every capital with coordinates (spec 019), in `capitals.ord` order."""
-    out: dict[str, list[CapitalCoord]] = {}
-    for c in s.scalars(select(Capital).where(Capital.lat.is_not(None), Capital.lng.is_not(None))
-                       .order_by(Capital.iso2, Capital.ord)):
-        out.setdefault(c.iso2, []).append(CapitalCoord(name=c.name, lat=c.lat or 0.0, lng=c.lng or 0.0))
-    return out
-
-
-def _clues(f: CountryFacts | None) -> Clues | None:
-    if f is None or not (f.driving_side or f.calling_code or f.tld or f.plate_code or f.scripts):
-        return None
-    return Clues(driving_side=f.driving_side, calling_code=f.calling_code,
-                 tld=f.tld, plate_code=f.plate_code, scripts=list(f.scripts or []))
-
-
-
-def list_countries(s: Session) -> list[CountrySummary]:
-    event_counts = {pid: n for pid, n in s.execute(select(Event.polity_id, func.count()).group_by(Event.polity_id))}
-    markers = load_markers()
-    capitals = _capital_coords(s)
-    rows = s.execute(
-        select(Polity, CountryFacts)
-        .outerjoin(CountryFacts, CountryFacts.iso2 == Polity.iso2)
-        .where(Polity.iso2.is_not(None))
-        .order_by(Polity.name, Polity.id)
-    )
-    return [
-        CountrySummary(
-            iso2=p.iso2 or "", polity_id=p.id, name=p.name,
-            capital=f.capital if f else None, region=f.region if f else None, regime=_regime(p, f),
-            has_content=has_content(p.summary, event_counts.get(p.id, 0)),
-            marker=markers.get(p.iso2 or ""),
-            regime_id=f.regime_id if f else None, capital_coords=capitals.get(p.iso2 or "", []),
-        )
-        for p, f in rows
-    ]
-
-
-def get_country(s: Session, iso2: str) -> CountryDetail | None:
-    p = s.scalar(
-        select(Polity).where(Polity.iso2 == iso2)
-        .options(selectinload(Polity.events).selectinload(Event.sources))
-    )
-    if p is None:
-        return None
-    f = s.get(CountryFacts, iso2)
-    sources: dict[str, Source] = {src.id: src for e in p.events for src in e.sources}
-    if f and f.source_id and (fs := s.get(Source, f.source_id)):
-        sources[fs.id] = fs
-    population = None
-    if f and f.population is not None and f.source_id:
-        population = Population(value=f.population, year=f.population_year, source_id=f.source_id)
-    return CountryDetail(
-        iso2=iso2, polity_id=p.id, name=p.name,
-        official_name=f.official_name if f else None, capital=f.capital if f else None,
-        flag_url=f.flag_url if f else None, region=f.region if f else None,
-        regime=_regime(p, f), summary=p.summary,
-        # The contract needs a code for every language/currency; entries without one are dropped.
-        languages=[Language(code=x["code"], name=x["name"]) for x in (f.languages or [] if f else [])
-                   if x.get("code") and x.get("name")],
-        currencies=[Currency(code=x["code"], name=x["name"], symbol=x.get("symbol"))
-                    for x in (f.currencies or [] if f else []) if x.get("code") and x.get("name")],
-        population=population, area_km2=f.area_km2 if f else None,
-        memberships=_memberships(iso2, f.memberships if f else None, _curated(s)),
-        politics=_politics(p),
-        timeline=[_event(e) for e in p.events],  # relationship is ordered by (year_start, id)
-        sources=[_source(x) for _, x in sorted(sources.items())],
-        updated_at=_ts(p.updated_at) or "",
-        regime_id=f.regime_id if f else None, clues=_clues(f),
-        languages_spoken=_languages_spoken(s, iso2),
-    )
-
-
-Curated = tuple[set[str], dict[str, set[str]]]
-
-
-def _curated(s: Session) -> Curated:
-    """spec 032: (labels managed by content/organizations.yaml, iso2 -> labels of its CURRENT curated memberships)."""
-    managed = set(s.scalars(select(GlossaryTerm.label).join(Organization, Organization.id == GlossaryTerm.id)))
-    by_iso: dict[str, set[str]] = {}
-    for iso2, label in s.execute(select(OrganizationMember.iso2, GlossaryTerm.label)
-                                 .join(GlossaryTerm, GlossaryTerm.id == OrganizationMember.org_id)
-                                 .where(OrganizationMember.left.is_(None))):
-        by_iso.setdefault(iso2, set()).add(label)
-    return managed, by_iso
-
-
-def _memberships(iso2: str, facts: list[str] | None, cur: Curated) -> list[str]:
-    """The curated list replaces Wikidata's for the same label, so a country that left (AE from OPEP) drops out."""
-    managed, by_iso = cur
-    return sorted({m for m in facts or [] if m not in managed} | by_iso.get(iso2, set()))
-
-
-def country_exists(s: Session, iso2: str) -> bool:
-    return s.scalar(select(Polity.id).where(Polity.iso2 == iso2)) is not None
 
 
 def list_leaders(s: Session, iso2: str, role: str | None) -> list[LeaderOut]:
@@ -366,7 +223,7 @@ EXAMPLES_MAX = 8
 def _examples(s: Session, terms: list[GlossaryTerm]) -> dict[str, list[str]]:
     """term id -> up to 8 iso2, by country name: same regime_id / region contains the label /
     membership in the list. One pass over the 196 country rows."""
-    cur = _curated(s)
+    cur = _curated_memberships(s)
     rows = [(r[0], r[1], r[2], _memberships(r[0] or "", r[3], cur)) for r in s.execute(
         select(Polity.iso2, CountryFacts.regime_id, CountryFacts.region, CountryFacts.memberships)
         .join(CountryFacts, CountryFacts.iso2 == Polity.iso2).order_by(Polity.name, Polity.id)
@@ -558,17 +415,6 @@ RATE_LOOKBACK_DAYS = 7
 
 def _sources(s: Session, ids: set[str]) -> list[SourceOut]:
     return [_source(x) for x in s.scalars(select(Source).where(Source.id.in_(ids)).order_by(Source.id))]
-
-
-def _languages_spoken(s: Session, iso2: str) -> list[LanguageSpoken]:
-    return [
-        LanguageSpoken(code=x.code, name=x.name, status=x.status, where=x.where,
-                       speakers=Speakers(value=x.speakers, year=x.speakers_year)
-                       if x.speakers is not None else None,
-                       family=x.family, endangerment=x.endangerment, wikipedia_url=x.wikipedia_url)
-        for x in s.scalars(select(CountryLanguage).where(CountryLanguage.iso2 == iso2)
-                           .order_by(CountryLanguage.ord))
-    ]
 
 
 def get_profile(s: Session, iso2: str) -> CountryProfile:
