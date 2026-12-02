@@ -1,16 +1,11 @@
-"""Country summary (spec 022): a short pt-BR text built by a FORMULA from facts the Atlas API already serves, then lightly
-reworded by a small model for readability.
+"""Country summary (spec 022): a short pt-BR text built by a FORMULA from facts the Atlas API already serves.
 
 Facts: read from the Atlas API itself (ATLAS_API_URL, default production): country, profile, economy, history, leaders.
-Text: `template()` fills fixed pt-BR sentences with those facts (free, deterministic, nothing invented). `polish()` asks
-openai/gpt-6-luna through the Vercel AI Gateway (OpenAI-compatible endpoint https://ai-gateway.vercel.sh/v1/chat/completions,
-key AI_GATEWAY_API_KEY; docs read 2026-11-13) to reword it without adding anything. A check keeps the reworded text only if
-every number in it already appears in the formula's text; otherwise the formula's text is used. Owner's choice (2026-11-13):
-formula first, GPT-6 Luna for the rewording (~US$ 0.10 / 0.50 per million tokens: cents for every country).
-Cached by a hash of model + prompt + formula text in etl_cache/ai/summaries/: a re-run only pays for countries that changed.
+Text: `template()` fills fixed pt-BR sentences with those facts (free, deterministic, nothing invented).
+Until 2026-12 a model reworded the text and a check kept it only if no number changed. That check could not catch a number moved
+to another indicator or a new claim without numbers, so the rewording was removed (docs/plano-evolucao.md §5.1, option A).
 """
 
-import hashlib
 import json
 import os
 import re
@@ -19,22 +14,13 @@ import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
-from pathlib import Path
 from typing import Any
 
 import httpx
 
 from etl.settings import get_etl_settings
 
-MODEL = "openai/gpt-6-luna"
-GATEWAY = "https://ai-gateway.vercel.sh/v1/chat/completions"
-PROMPT_VERSION = 2
-WORKERS = 2  # requests in flight, to the gateway and to the Atlas API (48 at once once took the API down)
-
-POLISH = """Reescreva o texto abaixo em português do Brasil para ficar mais fácil e agradável de ler.
-Regras: mantenha EXATAMENTE os mesmos fatos, números e anos; não acrescente nenhuma informação, opinião ou adjetivo de valor;
-não remova fatos; frases curtas; sem listas e sem markdown. Responda só com o JSON {"tldr": "...", "now": "..."}."""
-NUM = re.compile(r"\d+(?:[.,]\d+)*")
+WORKERS = 2  # requests in flight to the Atlas API (48 at once once took the API down)
 
 
 # --- number formatting (pt-BR) -----------------------------------------------------------------------------------------
@@ -147,76 +133,27 @@ def template(f: dict[str, Any]) -> dict[str, str]:
     return {"tldr": " ".join(s), "now": " ".join(now)}
 
 
-# --- the rewording -----------------------------------------------------------------------------------------------------
-def numbers(text: str) -> set[str]:
-    return {n.rstrip(".,") for n in NUM.findall(text)}
-
-
-def keeps_facts(new: dict[str, str], old: dict[str, str]) -> bool:
-    """Every number of the reworded text must already be in the formula's text (no new or changed figures)."""
-    return bool(new["tldr"]) and numbers(new["tldr"] + " " + new["now"]) <= numbers(old["tldr"] + " " + old["now"])
-
-
-def polish(http: httpx.Client, key: str, t: dict[str, str]) -> dict[str, str] | None:
-    """GPT-6 Luna rewording; None (= keep the formula) on any error or when a number changes."""
-    try:
-        r = http.post(GATEWAY, headers={"Authorization": f"Bearer {key}"}, timeout=90, json={
-            "model": MODEL, "response_format": {"type": "json_object"},
-            "messages": [{"role": "system", "content": POLISH}, {"role": "user", "content": json.dumps(t, ensure_ascii=False)}]})
-        r.raise_for_status()
-        out = json.loads(r.json()["choices"][0]["message"]["content"])
-        new = {"tldr": str(out["tldr"]).strip(), "now": str(out.get("now") or "").strip()}
-    except (httpx.HTTPError, KeyError, ValueError, TypeError, IndexError):
-        return None
-    return new if keeps_facts(new, t) else None
-
-
 def run() -> None:
     s = get_etl_settings()
-    key = os.environ.get("AI_GATEWAY_API_KEY") or _dotenv("AI_GATEWAY_API_KEY")
     base = (os.environ.get("ATLAS_API_URL") or "https://atlas-api.fastapicloud.dev").rstrip("/")
     only = [a for a in sys.argv[2:] if re.fullmatch(r"[A-Z]{2}", a)]
-    cache = s.cache_dir / "ai" / "summaries"
-    cache.mkdir(parents=True, exist_ok=True)
     with httpx.Client(timeout=60) as client:
         isos = only or sorted(x["iso2"] for x in client.get(base + "/v1/countries").json()["items"])
 
-        def one(iso2: str) -> tuple[str, dict[str, Any] | None, str]:
+        def one(iso2: str) -> tuple[str, dict[str, Any] | None]:
             facts = facts_for(client, base, iso2)
             if not facts:
-                return iso2, None, "no facts"
-            t = template(facts)
-            h = hashlib.sha256(json.dumps([MODEL, PROMPT_VERSION, POLISH, t], ensure_ascii=False).encode()).hexdigest()[:16]
-            f = cache / f"{iso2}.json"
-            if f.exists() and (old := json.loads(f.read_text(encoding="utf-8"))).get("hash") == h:
-                return iso2, old["item"], "cached"
-            p = polish(client, key, t) if key else None
-            item = {**(p or t), "method": "template+gpt-6-luna" if p else "template",
-                    "generated_at": datetime.now(UTC).isoformat(), "source_ids": facts["sources"]}
-            f.write_text(json.dumps({"hash": h, "item": item}, ensure_ascii=False), encoding="utf-8")
-            return iso2, item, item["method"]
+                return iso2, None
+            return iso2, {**template(facts), "method": "template",
+                          "generated_at": datetime.now(UTC).isoformat(), "source_ids": facts["sources"]}
 
         t0 = time.time()
         with ThreadPoolExecutor(WORKERS) as pool:
             results = list(pool.map(one, isos))
-    counts: dict[str, int] = {}
-    for _, _, how in results:
-        counts[how] = counts.get(how, 0) + 1
-    payload: dict[str, Any] = {"source": {"id": "atlas-summary", "title": "Resumo montado pelo Atlas a partir dos próprios dados (redação revisada por IA: GPT-6 Luna)",
+    payload: dict[str, Any] = {"source": {"id": "atlas-summary", "title": "Resumo montado pelo Atlas a partir dos próprios dados (fórmula fixa)",
                           "url": None, "license": None, "retrieved_at": datetime.now(UTC).isoformat()},
-               "model": MODEL, "prompt_version": PROMPT_VERSION,
-               "countries": {iso2: item for iso2, item, _ in results if item}}
+               "countries": {iso2: item for iso2, item in results if item}}
     s.out_dir.mkdir(parents=True, exist_ok=True)
     name = "summaries.json" if not only else "summaries_sample.json"
     (s.out_dir / name).write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"wrote data_out/{name}: {len(payload['countries'])}/{len(isos)} countries in {time.time() - t0:.0f}s {counts}")
-
-
-def _dotenv(name: str) -> str | None:
-    f = Path(".env")
-    if not f.exists():
-        return None
-    for line in f.read_text(encoding="utf-8").splitlines():
-        if line.startswith(name + "="):
-            return line.split("=", 1)[1].strip().strip('"') or None
-    return None
+    print(f"wrote data_out/{name}: {len(payload['countries'])}/{len(isos)} countries in {time.time() - t0:.0f}s")

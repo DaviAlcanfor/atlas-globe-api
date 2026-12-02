@@ -1,0 +1,150 @@
+# spec 045 (contract v1.17): guided explorations. One question, 3-4 steps; every section cites sources declared in its exploration.
+# Past steps (year set) drive time travel: `entity` = `name_en` of the Cliopatria snapshot feature. Present steps (year: null) set a
+# layer / ranking indicator / country and NEVER quote numbers (the panels show them with year and source; the importer refuses digits).
+# Text: agent draft checked against the cited pages on 2026-12-02; pending human review like glossary.yaml.
+explorations:
+  - id: europa-1914
+    question: Por que o mapa da Europa mudou tanto depois de 1914?
+    sources:
+      - {id: wiki-austria-hungria, title: "Wikipédia: Áustria-Hungria", url: "https://pt.wikipedia.org/wiki/%C3%81ustria-Hungria", license: CC BY-SA 4.0, retrieved: 2026-12-02}
+      - {id: wiki-atentado-sarajevo, title: "Wikipédia: Atentado de Sarajevo", url: "https://pt.wikipedia.org/wiki/Atentado_de_Sarajevo", license: CC BY-SA 4.0, retrieved: 2026-12-02}
+      - {id: wiki-dissolucao-austria-hungria, title: "Wikipédia: Dissolução da Áustria-Hungria", url: "https://pt.wikipedia.org/wiki/Dissolu%C3%A7%C3%A3o_da_%C3%81ustria-Hungria", license: CC BY-SA 4.0, retrieved: 2026-12-02}
+      - {id: wiki-saint-germain, title: "Wikipédia: Tratado de Saint-Germain-en-Laye", url: "https://pt.wikipedia.org/wiki/Tratado_de_Saint-Germain-en-Laye", license: CC BY-SA 4.0, retrieved: 2026-12-02}
+      - {id: wiki-trianon, title: "Wikipédia: Tratado de Trianon", url: "https://pt.wikipedia.org/wiki/Tratado_de_Trianon", license: CC BY-SA 4.0, retrieved: 2026-12-02}
+      - {id: wiki-reino-iugoslavia, title: "Wikipédia: Reino da Iugoslávia", url: "https://pt.wikipedia.org/wiki/Reino_da_Iugosl%C3%A1via", license: CC BY-SA 4.0, retrieved: 2026-12-02}
+      - {id: wiki-catorze-pontos, title: "Wikipédia: Catorze Pontos", url: "https://pt.wikipedia.org/wiki/Catorze_Pontos", license: CC BY-SA 4.0, retrieved: 2026-12-02}
+      - {id: avalon-wilson14, title: "Texto dos Catorze Pontos (Avalon Project, Yale)", url: "https://avalon.law.yale.edu/20th_century/wilson14.asp", license: domínio público (texto de 1918), retrieved: 2026-12-02}
+      - {id: frus-paris-peace, title: "Office of the Historian (EUA): The Paris Peace Conference and the Treaty of Versailles", url: "https://history.state.gov/milestones/1914-1920/paris-peace", license: domínio público (governo dos EUA), retrieved: 2026-12-02}
+    steps:
+      - title: "1914: um império de muitos povos"
+        year: 1914
+        entity: Austria-Hungary
+        view: {lat: 47, lng: 18, altitude: 1.1}
+        sections:
+          - text: >-
+              Em 1914, boa parte da Europa Central pertencia à Áustria-Hungria, uma monarquia dupla governada a partir de Viena e de
+              Budapeste. Dentro das suas fronteiras viviam alemães, húngaros, tchecos, eslovacos, poloneses, ucranianos, romenos, croatas,
+              sérvios, eslovenos e italianos, entre outros.
+            source_ids: [wiki-austria-hungria]
+          - text: >-
+              Em 28 de junho de 1914, o herdeiro do trono, o arquiduque Francisco Ferdinando, foi assassinado em Sarajevo pelo estudante
+              sérvio-bósnio Gavrilo Princip. O atentado é um dos principais eventos que levaram à Primeira Guerra Mundial.
+            source_ids: [wiki-atentado-sarajevo]
+        look: "Repare no tamanho da Áustria-Hungria e nos vizinhos: Império Alemão, Império Russo, Reino da Itália e Sérvia."
+      - title: "1920: o mesmo lugar, outro mapa"
+        year: 1920
+        entity: null
+        view: {lat: 47, lng: 18, altitude: 1.1}
+        sections:
+          - text: >-
+              A Áustria-Hungria perdeu a guerra e se desfez no fim de 1918. No lugar dela surgiram a Áustria e a Hungria, agora separadas,
+              a Tchecoslováquia e o Estado dos eslavos do sul que o mapa chama de Iugoslávia (em 1920, o nome oficial era Reino dos Sérvios,
+              Croatas e Eslovenos). A Polônia voltou a existir, e a Itália e a Romênia ganharam territórios.
+            source_ids: [wiki-dissolucao-austria-hungria, wiki-reino-iugoslavia]
+          - text: >-
+              As novas fronteiras foram fixadas em tratados: o de Saint-Germain-en-Laye (10 de setembro de 1919), com a Áustria, e o de
+              Trianon (4 de junho de 1920), com a Hungria.
+            source_ids: [wiki-saint-germain, wiki-trianon]
+        look: O enquadramento é o mesmo da etapa anterior. Clique nos territórios para ver cada Estado novo.
+      - title: Então, por que o mapa mudou?
+        year: 1920
+        entity: null
+        view: {lat: 47, lng: 18, altitude: 1.1}
+        sections:
+          - text: >-
+              Porque os impérios que dominavam a região foram desmontados no fim da guerra. A Áustria-Hungria deixou de existir; o Império
+              Russo caiu na revolução de 1917, e os impérios Alemão e Otomano perderam territórios ou desapareceram nos anos seguintes.
+            source_ids: [wiki-dissolucao-austria-hungria, frus-paris-peace]
+          - text: >-
+              Os vencedores falavam em autodeterminação dos povos: em 8 de janeiro de 1918, o presidente americano Woodrow Wilson pediu, no
+              décimo dos seus Catorze Pontos, "a mais livre oportunidade de desenvolvimento autônomo" (tradução livre) para os povos da
+              Áustria-Hungria. Mas os povos viviam misturados, e os Estados novos também tinham minorias: muitos húngaros e alemães passaram
+              a viver fora da Hungria e da Áustria.
+            source_ids: [wiki-catorze-pontos, avalon-wilson14, wiki-trianon]
+        look: "Volte uma etapa e compare os dois mapas: onde havia uma fronteira externa, agora há várias."
+
+  - id: economia-petroleo
+    question: Do que vive uma economia exportadora de petróleo?
+    sources:
+      - {id: wb-fuel-exports, title: "Banco Mundial: Fuel exports (% of merchandise exports)", url: "https://data.worldbank.org/indicator/TX.VAL.FUEL.ZS.UN", license: CC BY 4.0, retrieved: 2026-12-02}
+      - {id: wb-oil-rents, title: "Banco Mundial: Oil rents (% of GDP)", url: "https://data.worldbank.org/indicator/NY.GDP.PETR.RT.ZS", license: CC BY 4.0, retrieved: 2026-12-02}
+    steps:
+      - title: Onde o petróleo domina as exportações
+        year: null
+        layer: ranking
+        rank: TX.VAL.FUEL.ZS.UN
+        country: null
+        view: {lat: 24, lng: 30, altitude: 2.2}
+        sections:
+          - text: >-
+              O mapa pinta cada país pela parte dos combustíveis (petróleo, gás, carvão e derivados) nas suas exportações de mercadorias,
+              segundo o Banco Mundial. Quanto mais claro o tom, maior essa parte: nos primeiros da lista, quase tudo o que o país vende ao
+              exterior é combustível.
+            source_ids: [wb-fuel-exports]
+        look: Veja a lista dos maiores ao lado do mapa e onde eles ficam no globo.
+      - title: "Um exemplo: a Arábia Saudita"
+        year: null
+        layer: content
+        rank: null
+        country: SA
+        view: {lat: 24, lng: 42, altitude: 1.6}
+        sections:
+          - text: >-
+              O painel da Arábia Saudita mostra, no bloco "Do que vive a economia", o peso da renda do petróleo no PIB e a composição das
+              exportações, cada número com o ano e a fonte.
+            source_ids: [wb-oil-rents, wb-fuel-exports]
+          - text: >-
+              A renda do petróleo, na definição do Banco Mundial, é a diferença entre o valor da produção de petróleo bruto aos preços da
+              região e o custo total de produzi-lo.
+            source_ids: [wb-oil-rents]
+        look: Abra "Do que vive a economia" no painel e compare cada indicador com a régua do mundo.
+      - title: Então, do que vive?
+        year: null
+        layer: ranking
+        rank: TX.VAL.FUEL.ZS.UN
+        country: null
+        view: {lat: 24, lng: 30, altitude: 2.2}
+        sections:
+          - text: >-
+              De vender combustível ao exterior. Quando quase toda a exportação é petróleo e a renda do petróleo é uma fatia grande do PIB,
+              o dinheiro que entra no país depende do preço que o mundo paga pelo petróleo: a própria renda é calculada a partir desse preço.
+            source_ids: [wb-oil-rents, wb-fuel-exports]
+          - text: >-
+              Os dois números se completam: o ranking mostra quem depende do petróleo para exportar; o painel mostra quanto essa renda pesa
+              na economia inteira.
+            source_ids: [wb-oil-rents, wb-fuel-exports]
+        look: Clique em outro país da lista do ranking e abra "Do que vive a economia" no painel dele para comparar.
+  - id: brasil-china
+    question: O que o Brasil vende para a China?
+    sources:
+      - {id: baci, title: "CEPII, BACI: comércio internacional por produto", url: "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37", license: Etalab 2.0, retrieved: 2026-12-02}
+      - {id: mdic-sh, title: "MDIC/Secex, tabela NCM_SH (nomes das posições do SH em português)", url: "https://balanca.mdic.gov.br/balanca/bd/tabelas/NCM_SH.csv", license: CC BY-ND 3.0, retrieved: 2026-12-02}
+    steps:
+      - title: Com quem o Brasil mais negocia
+        year: null
+        layer: content
+        rank: null
+        country: BR
+        view: {lat: 5, lng: 10, altitude: 2.6}
+        sections:
+          - text: >-
+              O botão "Comércio" do painel do Brasil liga no globo as linhas para os maiores parceiros comerciais do país: para onde vão as
+              exportações e de onde vêm as importações, com base no BACI, a base de comércio internacional do CEPII.
+            source_ids: [baci]
+        look: Ligue "Comércio" no painel e veja onde a China aparece na lista ao lado do mapa.
+      - title: O que vai e o que vem
+        year: null
+        layer: content
+        rank: null
+        country: BR
+        view: {lat: 5, lng: 10, altitude: 2.6}
+        sections:
+          - text: >-
+              Clicando na China na lista do comércio, abre o detalhe daquele parceiro: os produtos que o Brasil vende para a China e os que
+              compra dela, cada um com a fatia do fluxo e o valor em dólares.
+            source_ids: [baci]
+          - text: >-
+              Os nomes dos produtos são os da tabela oficial do MDIC, copiados sem alteração. Cada nome é uma posição do Sistema Harmonizado,
+              a classificação de mercadorias usada nas alfândegas do mundo todo.
+            source_ids: [mdic-sh]
+        look: Compare os produtos dos dois lados e depois abra o detalhe de outro parceiro, como os Estados Unidos.

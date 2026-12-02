@@ -557,6 +557,59 @@
         }
       }
     },
+    "/v1/countries/{iso2}/trade/{partner}": {
+      "get": {
+        "tags": [
+          "countries"
+        ],
+        "summary": "Get Partner Trade",
+        "operationId": "get_partner_trade_v1_countries__iso2__trade__partner__get",
+        "parameters": [
+          {
+            "name": "iso2",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$",
+              "title": "Iso2"
+            }
+          },
+          {
+            "name": "partner",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$",
+              "title": "Partner"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerTrade"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/countries/{iso2}/tech": {
       "get": {
         "tags": [
@@ -1608,6 +1661,69 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OrganizationList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/explorations": {
+      "get": {
+        "tags": [
+          "explorations"
+        ],
+        "summary": "Explorations",
+        "operationId": "explorations_v1_explorations_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExplorationList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/explorations/{exploration_id}": {
+      "get": {
+        "tags": [
+          "explorations"
+        ],
+        "summary": "Exploration",
+        "operationId": "exploration_v1_explorations__exploration_id__get",
+        "parameters": [
+          {
+            "name": "exploration_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Exploration Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Exploration"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -3034,6 +3150,220 @@
         ],
         "title": "Event"
       },
+      "Exploration": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/ExplorationStep"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "updated_at": {
+            "type": "string",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "question",
+          "steps",
+          "sources",
+          "updated_at"
+        ],
+        "title": "Exploration"
+      },
+      "ExplorationList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ExplorationSummary"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "ExplorationList"
+      },
+      "ExplorationSection": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "source_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Source Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "source_ids"
+        ],
+        "title": "ExplorationSection"
+      },
+      "ExplorationStep": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "entity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity"
+          },
+          "layer": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "content",
+                  "regime",
+                  "flags",
+                  "geoguessr",
+                  "ranking"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Layer"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "view": {
+            "$ref": "#/components/schemas/ExplorationView"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/ExplorationSection"
+            },
+            "type": "array",
+            "title": "Sections"
+          },
+          "look": {
+            "type": "string",
+            "title": "Look"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "year",
+          "entity",
+          "layer",
+          "rank",
+          "country",
+          "view",
+          "sections",
+          "look"
+        ],
+        "title": "ExplorationStep"
+      },
+      "ExplorationSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "question"
+        ],
+        "title": "ExplorationSummary"
+      },
+      "ExplorationView": {
+        "properties": {
+          "lat": {
+            "type": "number",
+            "title": "Lat"
+          },
+          "lng": {
+            "type": "number",
+            "title": "Lng"
+          },
+          "altitude": {
+            "type": "number",
+            "title": "Altitude"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lat",
+          "lng",
+          "altitude"
+        ],
+        "title": "ExplorationView"
+      },
       "GlossaryList": {
         "properties": {
           "items": {
@@ -4404,6 +4734,77 @@
           "note"
         ],
         "title": "OrganizationMember"
+      },
+      "PartnerTrade": {
+        "properties": {
+          "iso2": {
+            "type": "string",
+            "title": "Iso2"
+          },
+          "partner": {
+            "type": "string",
+            "title": "Partner"
+          },
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "exports_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exports Usd"
+          },
+          "imports_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imports Usd"
+          },
+          "top_exports": {
+            "items": {
+              "$ref": "#/components/schemas/TradeProduct"
+            },
+            "type": "array",
+            "title": "Top Exports"
+          },
+          "top_imports": {
+            "items": {
+              "$ref": "#/components/schemas/TradeProduct"
+            },
+            "type": "array",
+            "title": "Top Imports"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iso2",
+          "partner",
+          "year",
+          "exports_usd",
+          "imports_usd",
+          "top_exports",
+          "top_imports",
+          "sources"
+        ],
+        "title": "PartnerTrade"
       },
       "Party": {
         "properties": {

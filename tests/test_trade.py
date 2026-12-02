@@ -4,7 +4,14 @@ import io
 from pathlib import Path
 
 import pytest
-from etl.baci.pipeline import TECH, aggregate, country_iso2
+from etl.baci.pipeline import (
+    TECH,
+    add_partners,
+    aggregate,
+    country_iso2,
+    pair_products,
+    partner_pairs,
+)
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
@@ -92,3 +99,34 @@ def test_tech_endpoint(api_client: TestClient) -> None:
     assert [x["id"] for x in t["sources"]] == ["baci", "mdic-sh"]
     assert api_client.get("/v1/countries/UY/tech").json() == {"year": None, "products": [], "sources": []}  # no data: empty
     assert api_client.get("/v1/countries/ZZ/tech").status_code == 404
+
+
+def test_products_by_partner() -> None:
+    """spec 046: second pass over the same CSV, only for the pairs between each country and its top partners, both ways."""
+    iso = {"76": "BR", "156": "CN", "840": "US"}
+    labels = {"2709": "Óleos brutos", "1201": "Soja", "0101": "Cavalos", "8542": "Circuitos"}
+    countries = aggregate(csv.reader(io.StringIO(CSV)), iso, labels)
+    pairs = partner_pairs(countries)
+    assert ("BR", "CN") in pairs and ("CN", "BR") in pairs and not any("" in p for p in pairs)  # 490 is never a partner
+    add_partners(countries, pair_products(csv.reader(io.StringIO(CSV)), iso, pairs), labels)
+    br_cn = countries["BR"]["partners"]["CN"]
+    assert br_cn["exports_usd"] == 700_000 and [x["hs"] for x in br_cn["top_exports"]] == ["2709", "1201"]
+    assert br_cn["top_exports"][0]["share"] == round(600 / 700, 4)  # share of this flow, not of all exports
+    assert br_cn["imports_usd"] == 50_000 and br_cn["top_imports"][0]["hs"] == "0101"
+    br_us = countries["BR"]["partners"]["US"]
+    assert br_us["exports_usd"] == 300_000 and br_us["imports_usd"] == 25_000
+
+
+def test_partner_trade_endpoint(api_client: TestClient) -> None:
+    eng = create_engine(api_client.app.state.test_url)  # type: ignore[attr-defined]
+    with Session(eng) as s, s.begin():
+        import_trade(s, Path("tests/fixtures/trade_sample.json"))
+    eng.dispose()
+    cn = api_client.get("/v1/countries/BR/trade/CN").json()
+    assert cn["iso2"] == "BR" and cn["partner"] == "CN" and cn["year"] == 2024
+    assert cn["exports_usd"] == 700 and cn["imports_usd"] is None and cn["top_imports"] == []
+    assert cn["top_exports"][0]["hs"] == "2709" and [x["id"] for x in cn["sources"]] == ["baci", "mdic-sh"]
+    assert api_client.get("/v1/countries/BR/trade/HK").status_code == 200  # a partner that is not a polity
+    assert api_client.get("/v1/countries/BR/trade/AR").status_code == 404  # outside the top partners: declared cut
+    assert api_client.get("/v1/countries/ZZ/trade/CN").status_code == 404
+    assert api_client.get("/v1/countries/BR/trade/cn").status_code == 422

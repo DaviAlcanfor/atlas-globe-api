@@ -20,7 +20,7 @@ from atlas_api.core.config import get_settings
 from atlas_api.core.errors import problem
 
 CACHE_CONTROL = "public, max-age=300, stale-while-revalidate=86400"
-_NO_CACHE_PATHS = {"/v1/health"}
+_NO_CACHE_PATHS = {"/v1/health", "/v1/ready"}
 _OWN_CACHE_PREFIX = "/v1/live/"  # spec 034: refreshed every 30 min without moving data_version; the route sets Cache-Control
 
 

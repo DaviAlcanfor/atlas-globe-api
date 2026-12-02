@@ -10,6 +10,8 @@ content/
   ideologies.yaml   same shape, kind: ideology, + wikidata: [Q-ids] for the ETL (spec 018); merged into the glossary
   regimes.yaml      read by the Wikidata ETL; here only checked: every regime_id needs a term
   organizations.yaml  {term_id: {wikidata, source, note, members: [{iso2, joined, left, suspended, note}]}} (spec 032)
+  explorations.yaml   {explorations: [{id, question, sources[], steps[{title, year, entity, layer, rank, country, view,
+                      sections[{text, source_ids}], look}]}]} (spec 045, contract v1.17); rebuilt on every import
 
 An event with empty source_ids counts as UNVERIFIED in the summary.
 Idempotent: running twice on the same content changes nothing (same data_version).
@@ -37,6 +39,7 @@ from atlas_api.db.models import (
     PRECISIONS,
     Event,
     EventSource,
+    Exploration,
     GlossaryTerm,
     Meta,
     Organization,
@@ -66,9 +69,11 @@ def load_content(root: Path) -> dict[str, Any]:
     ideologies = _yaml(root / "ideologies.yaml") if (root / "ideologies.yaml").exists() else {}  # spec 018
     regimes = _yaml(root / "regimes.yaml") if (root / "regimes.yaml").exists() else {}
     orgs = _yaml(root / "organizations.yaml") if (root / "organizations.yaml").exists() else {}  # spec 032
+    exps = _yaml(root / "explorations.yaml") if (root / "explorations.yaml").exists() else {}  # spec 045
     return {"sources": sources or [], "succession": succ or [], "polities": polities,
             "glossary": [*((glossary or {}).get("terms") or []), *((ideologies or {}).get("terms") or [])],
-            "regime_ids": sorted((regimes or {}).get("labels") or {}), "organizations": orgs or {}}
+            "regime_ids": sorted((regimes or {}).get("labels") or {}), "organizations": orgs or {},
+            "explorations": (exps or {}).get("explorations") or []}
 
 
 def _has_cycle(edges: list[tuple[str, str]]) -> bool:
@@ -157,12 +162,51 @@ def validate(content: dict[str, Any]) -> list[str]:
     for rid in content.get("regime_ids", []):
         if rid not in regime_terms:
             errs.append(f"regimes.yaml: regime_id {rid} has no glossary term (kind: regime)")
+    errs += _validate_explorations(content.get("explorations", []), {p.get("iso2") for p in content["polities"] if p.get("iso2")})
     errs += _validate_organizations(content.get("organizations", {}), content["glossary"],
                                     {p["iso2"] for p in content["polities"] if p.get("iso2")})
     return errs
 
 
 ISO_DATE = re.compile(r"\d{4}(-\d\d(-\d\d)?)?")
+
+
+EXPLORATION_LAYERS = {"content", "regime", "flags", "geoguessr", "ranking"}
+
+
+def _validate_explorations(exps: list[dict[str, Any]], iso2s: set[str]) -> list[str]:
+    """spec 045: nothing is published without a source; present steps quote no numbers (the panels show them with year and source)."""
+    errs: list[str] = []
+    seen: set[str] = set()
+    for e in exps:
+        eid = e.get("id")
+        if not eid or eid in seen:
+            errs.append(f"explorations {eid}: missing or duplicate id")
+        seen.add(str(eid))
+        if not e.get("question") or not e.get("steps"):
+            errs.append(f"explorations {eid}: question and >= 1 step are required")
+        declared = {src.get("id") for src in e.get("sources") or [] if src.get("id") and src.get("title") and src.get("url")}
+        for n, step in enumerate(e.get("steps") or [], 1):
+            where = f"explorations {eid} step {n}"
+            in_present = step.get("year") is None
+            view = step.get("view") or {}
+            if not step.get("title") or not step.get("look") or not all(isinstance(view.get(k), int | float) for k in ("lat", "lng", "altitude")):
+                errs.append(f"{where}: title, look and view {{lat, lng, altitude}} are required")
+            if step.get("layer") not in EXPLORATION_LAYERS | {None}:
+                errs.append(f"{where}: bad layer {step.get('layer')!r}")
+            if in_present and step.get("country") and step["country"] not in iso2s:
+                errs.append(f"{where}: unknown country {step['country']!r}")
+            if not in_present and (step.get("layer") or step.get("rank") or step.get("country")):
+                errs.append(f"{where}: a past step sets year/entity, not layer/rank/country")
+            if not step.get("sections"):
+                errs.append(f"{where}: >= 1 section is required")
+            for sec in step.get("sections") or []:
+                ids = sec.get("source_ids") or []
+                if not sec.get("text") or not ids or not set(ids) <= declared:
+                    errs.append(f"{where}: every section needs text and source_ids declared in the exploration's sources")
+                if in_present and re.search(r"\d", sec.get("text") or ""):
+                    errs.append(f"{where}: a present step quotes no numbers (the panel shows them with year and source)")
+    return errs
 
 
 def _validate_organizations(orgs: dict[str, Any], glossary: list[dict[str, Any]], iso2s: set[str]) -> list[str]:
@@ -200,7 +244,7 @@ def set_version(session: Session, part: str, digest: str) -> str:
     generated_at moves only on change."""
     session.merge(Meta(key=f"{part}_version", value=digest))
     session.flush()
-    parts = [session.get(Meta, f"{k}_version") for k in ("content", "facts", "fx", "news", "trade", "subdivisions", "nobel")]  # news: every 6 h (spec 008); trade: spec 029; subdivisions: spec 024; nobel: spec 033
+    parts = [session.get(Meta, f"{k}_version") for k in ("content", "facts", "fx", "news", "trade", "subdivisions", "nobel", "briefs", "polity_summaries")]  # news: every 6 h (spec 008); trade: spec 029; subdivisions: spec 024; nobel: spec 033; briefs: import-briefs; polity_summaries: spec 042 (was missing: its import never moved the ETag)
     blob = "|".join(m.value if m else "" for m in parts)
     version = hashlib.sha256(blob.encode()).hexdigest()[:16]
     cur = session.get(Meta, "data_version")
@@ -286,9 +330,21 @@ def import_content(session: Session, root: Path) -> dict[str, Any]:
                                            suspended=bool(m.get("suspended")), note=m.get("note")))
     session.flush()
 
+    # spec 045: explorations are rebuilt from content (nothing points at them).
+    session.execute(delete(Exploration))
+    for ord_, e in enumerate(content["explorations"]):
+        steps = [{"title": st["title"], "year": st.get("year"), "entity": st.get("entity"), "layer": st.get("layer"),
+                  "rank": st.get("rank"), "country": st.get("country"), "view": st["view"],
+                  "sections": [{"text": sec["text"], "source_ids": sec["source_ids"]} for sec in st["sections"]], "look": st["look"]}
+                 for st in e["steps"]]
+        sources = [{"id": x["id"], "title": x["title"], "url": x["url"], "license": x.get("license"),
+                    "retrieved_at": str(x["retrieved"]) if x.get("retrieved") else None} for x in e.get("sources") or []]
+        session.add(Exploration(id=e["id"], ord=ord_, question=e["question"], steps=steps, sources=sources))
+    session.flush()
+
     blob = json.dumps(content, sort_keys=True, default=str, ensure_ascii=False)
     version = set_version(session, "content", hashlib.sha256(blob.encode()).hexdigest()[:16])
     return {"polities": len(ids), "events": events, "unverified_events": unverified,
             "sources": len(content["sources"]), "succession": len(content["succession"]),
-            "glossary_terms": len(content["glossary"]), "organization_memberships": members,
+            "glossary_terms": len(content["glossary"]), "organization_memberships": members, "explorations": len(content["explorations"]),
             "data_version": version}

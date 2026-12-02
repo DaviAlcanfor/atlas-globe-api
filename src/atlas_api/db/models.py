@@ -676,3 +676,32 @@ class PolityWikipedia(Base):
     revision: Mapped[int | None] = mapped_column(BigInteger)
     fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     thumbnail_url: Mapped[str | None] = mapped_column(Text)
+
+
+class Exploration(Base):
+    """spec 045 (contract v1.17): a guided exploration from content/explorations.yaml, rebuilt by import-content.
+    `steps` are contract ExplorationStep objects; `sources` are contract Source objects (each section cites them by id)."""
+
+    __tablename__ = "explorations"
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True)
+    ord: Mapped[int] = mapped_column(Integer)  # curation order of GET /v1/explorations
+    question: Mapped[str] = mapped_column(Text)
+    steps: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    sources: Mapped[list[dict[str, str | None]]] = mapped_column(JSONB)
+
+
+class CountryPartnerTrade(Base):
+    """spec 046 (v1.18): what goes from `iso2` to `partner` and back, for the top 10 destinations and origins of `iso2`
+    (`etl baci` -> `import-trade`). `partner` may be an ISO2 that is not a polity (e.g. HK), so it has no FK."""
+
+    __tablename__ = "country_partner_trade"
+
+    iso2: Mapped[str] = mapped_column(CHAR(2), ForeignKey("polities.iso2"), primary_key=True)
+    partner: Mapped[str] = mapped_column(CHAR(2), primary_key=True)
+    year: Mapped[int] = mapped_column(Integer)
+    exports_usd: Mapped[float | None] = mapped_column(Float)
+    imports_usd: Mapped[float | None] = mapped_column(Float)
+    top_exports: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    top_imports: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    source_ids: Mapped[list[str]] = mapped_column(JSONB)

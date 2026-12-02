@@ -44,3 +44,12 @@ def test_endpoints(api_client: TestClient, tmp_path: Path) -> None:
     assert api_client.get("/v1/entities/Q1/wikipedia").status_code == 404
     assert api_client.get("/v1/polities/brazil").json()["wikipedia_summary"]["title"] == w.title
     assert api_client.get("/v1/polities/argentina").json()["wikipedia_summary"] is None
+
+
+def test_polity_summaries_import_moves_the_data_version(session: Session) -> None:
+    """Every import that changes served data must change meta.data_version, or clients keep a stale ETag (304)."""
+    from atlas_api.importer.content import set_version
+
+    before = set_version(session, "polity_summaries", "aaaa")
+    assert set_version(session, "polity_summaries", "bbbb") != before
+    assert set_version(session, "briefs", "cccc") != set_version(session, "briefs", "dddd")

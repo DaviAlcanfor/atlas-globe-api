@@ -1,5 +1,5 @@
 # Atlas API contract v1 (FROZEN)
-Version: 1.16 (latest: v1.16 Wikipedia summaries, see the end; v1.15 tech trade; v1.11-v1.14 organizations, Nobel, live events, chat modes; base 1.2 additive over 1.1; part A = CR-003: languages_spoken, profile, economy, currencies; approved by the owner 2026-11-12)
+Version: 1.18 (latest: v1.18 trade with one partner, v1.17 guided explorations, see the end; v1.16 Wikipedia summaries; v1.15 tech trade; v1.11-v1.14 organizations, Nobel, live events, chat modes; base 1.2 additive over 1.1; part A = CR-003: languages_spoken, profile, economy, currencies; approved by the owner 2026-11-12)
 
 Status: FROZEN. Neither the API agent nor the web agent may edit this file.
 If you find a problem, stop, describe it in `contract/CHANGE_REQUESTS.md`
@@ -451,3 +451,34 @@ Why a Q-id endpoint: most map entities (Cliopatria) are not rows of `polities`; 
 Clients must show `attribution` with links to `url` and `license_url`. No image is served (each image has its own licence).
 Data: Wikipedia REST `page/summary` (text CC BY-SA 4.0), table `polity_summaries` (migration 0025, additive), `etl wikipedia-polities`
 + `import-polity-summaries`.
+
+## v1.17 (CR-019, applied 2026-12-02 on the owner's instruction "aprovo tudo"): guided explorations
+Additive; two new read-only endpoints. Editorial text with a source per section (plano de evolução §2.3).
+```
+ExplorationSummary { id: string, question: string }
+ExplorationSection { text: string, source_ids: string[] /* ≥ 1, ids of `sources` */ }
+ExplorationView    { lat: number, lng: number, altitude: number }
+ExplorationStep    { title: string,
+                     year: int|null            /* null = the present */,
+                     entity: string|null       /* past: `name_en` of the snapshot feature to open */,
+                     layer: "content"|"regime"|"flags"|"geoguessr"|"ranking"|null  /* present */,
+                     rank: string|null         /* id from GET /v1/indicators when layer = "ranking" */,
+                     country: string|null      /* present: iso2 to open */,
+                     view: ExplorationView, sections: ExplorationSection[] /* ≥ 1 */, look: string /* what to observe */ }
+Exploration        { id: string, question: string, steps: ExplorationStep[] /* ≥ 1 */, sources: Source[], updated_at: string }
+GET /v1/explorations      -> { items: ExplorationSummary[] }   // curation order
+GET /v1/explorations/{id} -> Exploration                       // unknown id -> 404
+```
+Past steps (`year` not null) use a snapshot year from GET /v1/snapshots; present steps never quote numbers in `sections` (the panels show
+them with year and source). Data: `content/explorations/*.yaml`, written only by `import-content`.
+
+## v1.18 (CR-020, applied 2026-12-02 on the owner's instruction "aprovo tudo"): trade with one partner
+Additive; one new read-only endpoint. Same source and attribution rules as v1.8.
+```
+PartnerTrade { iso2: string, partner: string, year: int,
+               exports_usd: number|null /* iso2 -> partner */, imports_usd: number|null /* partner -> iso2 */,
+               top_exports: TradeProduct[] /* up to 10, share of exports_usd */, top_imports: TradeProduct[] /* up to 10, share of imports_usd */,
+               sources: Source[] }
+GET /v1/countries/{iso2}/trade/{partner} -> PartnerTrade
+    Unknown iso2 -> 404; `partner` outside the top 10 destinations and top 10 origins of iso2 -> 404 (a declared cut, not "no trade").
+```

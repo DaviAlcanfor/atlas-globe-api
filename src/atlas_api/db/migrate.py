@@ -6,16 +6,24 @@ A Postgres advisory lock serializes replicas starting together; the second one f
 Migrations must stay additive (new tables/columns) so the previous release keeps working while the new one starts.
 """
 import logging
+from functools import cache
 from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
+from alembic.script import ScriptDirectory
 from sqlalchemy import Engine, text
 
 LOCK_ID = 727_100_001  # arbitrary, constant: same key in every replica
 MIGRATIONS = Path(__file__).resolve().parents[3] / "migrations"
 
 log = logging.getLogger(__name__)
+
+
+@cache
+def expected_head() -> str | None:
+    """The Alembic head shipped with this release (read once from migrations/)."""
+    return ScriptDirectory(str(MIGRATIONS)).get_current_head()
 
 
 def upgrade_to_head(engine: Engine) -> None:
