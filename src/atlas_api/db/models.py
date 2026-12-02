@@ -676,3 +676,16 @@ class PolityWikipedia(Base):
     revision: Mapped[int | None] = mapped_column(BigInteger)
     fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     thumbnail_url: Mapped[str | None] = mapped_column(Text)
+
+
+class Exploration(Base):
+    """spec 045 (contract v1.17): a guided exploration from content/explorations.yaml, rebuilt by import-content.
+    `steps` are contract ExplorationStep objects; `sources` are contract Source objects (each section cites them by id)."""
+
+    __tablename__ = "explorations"
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True)
+    ord: Mapped[int] = mapped_column(Integer)  # curation order of GET /v1/explorations
+    question: Mapped[str] = mapped_column(Text)
+    steps: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    sources: Mapped[list[dict[str, str | None]]] = mapped_column(JSONB)

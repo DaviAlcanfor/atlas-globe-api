@@ -67,6 +67,7 @@ Prefixo `/v1`. Todos são `GET`, exceto `POST /chat`, que só existe quando `CHA
 | `/economy/compare?countries=&ids=` | 2 a 5 países lado a lado |
 | `/currencies/{code}` · `/currencies/{code}/history?vs=&from=&to=` | cotações atuais, variação e volatilidade · histórico diário (semanal em janelas longas) |
 | `/glossary` · `/glossary/{id}` | verbetes (formas de governo, regiões, organizações) com exemplos |
+| `/explorations` · `/explorations/{id}` | explorações guiadas: perguntas respondidas em etapas, cada trecho com a sua fonte |
 | `/polities?year=` · `/polities/{id}` | entidades políticas (inclusive extintas), com nomes ao longo do tempo e sucessão |
 | `/entities/{qid}/wikipedia` | resumo da Wikipédia de uma entidade histórica (id do Wikidata), usado na viagem no tempo |
 | `/snapshots` · `/snapshots/nearest?year=` · `/snapshots/{year}/links` | mapas históricos da viagem no tempo (130 retratos do Cliopatria) |
