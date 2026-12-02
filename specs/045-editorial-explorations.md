@@ -1,5 +1,5 @@
 # 045 — Conteúdo editorial: explorações guiadas servidas pela API
-Status: draft | Contrato: CR-019 (proposta) | Web: atlas-web/specs/045-editorial-explorations.md | Plano: `../../docs/plano-evolucao.md` §2.3, Fase 3
+Status: in progress | Contrato: v1.17 (CR-019) | Web: atlas-web/specs/045-editorial-explorations.md | Plano: `../../docs/plano-evolucao.md` §2.3, Fase 3
 
 ## Por quê
 As explorações guiadas (web specs 044) vivem em `web/src/lib/explorations.ts`. O plano pede conteúdo editorial próprio, com fonte por

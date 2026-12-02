@@ -524,7 +524,7 @@ Clients must show `attribution` with links to `url` and `license_url`. No image 
 Data: Wikipedia REST `page/summary` (text CC BY-SA 4.0), table `polity_summaries` (migration 0025, additive), `etl wikipedia-polities`
 + `import-polity-summaries`.
 
-## CR-019: editorial explorations (spec 045, 2026-12-02) — PROPOSTA, aguarda aprovação do dono
+## CR-019: editorial explorations (spec 045, 2026-12-02) — APLICADA como v1.17 (dono: "aprovo tudo")
 Additive; two new read-only endpoints. Exact shapes: `specs/045-editorial-explorations.md` (API repo), "Contract delta".
 ```
 GET /v1/explorations       -> { items: ExplorationSummary[] }
@@ -532,7 +532,7 @@ GET /v1/explorations/{id}  -> Exploration          // unknown id -> 404
 ```
 Every `ExplorationSection` carries `source_ids`; the importer refuses a section without a source.
 
-## CR-020: trade with one partner (spec 046, 2026-12-02) — PROPOSTA, aguarda aprovação do dono
+## CR-020: trade with one partner (spec 046, 2026-12-02) — APLICADA como v1.18 (dono: "aprovo tudo")
 Additive; one new read-only endpoint. Exact shape: `specs/046-trade-by-partner.md` (API repo), "Contract delta".
 ```
 GET /v1/countries/{iso2}/trade/{partner} -> PartnerTrade   // partner outside the country's top 10 -> 404

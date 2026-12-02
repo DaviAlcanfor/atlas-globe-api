@@ -1,5 +1,5 @@
 # 046 — Comércio por parceiro: o que um país vende para outro
-Status: draft | Contrato: CR-020 (proposta) | Web: atlas-web/specs/046-trade-by-partner.md | Plano: §2.1 ("O que o Brasil vende para a China?")
+Status: approved | Contrato: v1.18 (CR-020) | Web: atlas-web/specs/046-trade-by-partner.md | Plano: §2.1 ("O que o Brasil vende para a China?")
 
 ## Por quê
 A pergunta do plano não tem resposta com os dados atuais: `GET /v1/countries/{iso2}/trade` traz os principais produtos e os principais
