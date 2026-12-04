@@ -1,5 +1,5 @@
 # Atlas API contract v1 (FROZEN)
-Version: 1.18 (latest: v1.18 trade with one partner, v1.17 guided explorations, see the end; v1.16 Wikipedia summaries; v1.15 tech trade; v1.11-v1.14 organizations, Nobel, live events, chat modes; base 1.2 additive over 1.1; part A = CR-003: languages_spoken, profile, economy, currencies; approved by the owner 2026-11-12)
+Version: 1.19 (latest: v1.19 flag history, v1.18 trade with one partner, v1.17 guided explorations, see the end; v1.16 Wikipedia summaries; v1.15 tech trade; v1.11-v1.14 organizations, Nobel, live events, chat modes; base 1.2 additive over 1.1; part A = CR-003: languages_spoken, profile, economy, currencies; approved by the owner 2026-11-12)
 
 Status: FROZEN. Neither the API agent nor the web agent may edit this file.
 If you find a problem, stop, describe it in `contract/CHANGE_REQUESTS.md`
@@ -482,3 +482,18 @@ PartnerTrade { iso2: string, partner: string, year: int,
 GET /v1/countries/{iso2}/trade/{partner} -> PartnerTrade
     Unknown iso2 -> 404; `partner` outside the top 10 destinations and top 10 origins of iso2 -> 404 (a declared cut, not "no trade").
 ```
+
+## v1.19 (CR-021, applied 2026-12-04 on the owner's instruction): flag history
+Additive; one new read-only endpoint. Exact shape: `specs/047-flag-history.md` (API repo), "Contract delta".
+```
+FlagPeriod   { label: string /* Wikidata pt media legend (P2096) when it exists, else the Commons file title */,
+               start_year: int|null, start_precision: Precision|null, end_year: int|null, end_precision: Precision|null,
+               /* null year = Wikidata has no date (never inferred); end_year null with start_year set = still in use */
+               image_url: string /* https://commons.wikimedia.org/wiki/Special:FilePath/<file>; append ?width=640 for a PNG thumbnail */,
+               commons_page_url: string /* the file's Commons page: licence and author of THAT file */ }
+CountryFlags { items: FlagPeriod[] /* dated ones by start_year, then undated ones */, sources: Source[] }
+GET /v1/countries/{iso2}/flags -> CountryFlags    // unknown iso2 -> 404; no data -> { items: [], sources: [] }
+```
+Data: Wikidata P41 with qualifiers P580/P582 (CC0 1.0); image files on Wikimedia Commons, licence PER FILE (the API claims none:
+clients credit "Wikimedia Commons" linking `commons_page_url`). Table `flag_history` (migration 0028, additive), `etl flag-history` +
+`import-flag-history`.
