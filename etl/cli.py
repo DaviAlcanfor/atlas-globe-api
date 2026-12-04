@@ -5,6 +5,7 @@ from collections.abc import Callable
 
 from etl.ai import summaries as ai_summaries
 from etl.baci import pipeline as baci
+from etl.baci import products as baci_products
 from etl.cliopatria import pipeline as cliopatria
 from etl.fx import pipeline as fx
 from etl.gdl import pipeline as gdl
@@ -35,6 +36,7 @@ COMMANDS: dict[str, Callable[[], None]] = {
     "wikipedia-history": wikipedia_history.run, "cliopatria": cliopatria.run, "ai-summaries": ai_summaries.run, "news": news.run, "baci": baci.run,
     "gdl-shdi": gdl.run, "subdivision-heads": wikipedia_heads.run, "live-events": live.run, "nobel": nobel.run,
     "wikipedia-polities": wikipedia_polities.run, "flag-history": wikidata_flags.run,
+    "product-flows": baci_products.run,
 }
 
 

@@ -1774,6 +1774,70 @@
         }
       }
     },
+    "/v1/products": {
+      "get": {
+        "tags": [
+          "products"
+        ],
+        "summary": "Products",
+        "operationId": "products_v1_products_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/products/{hs}": {
+      "get": {
+        "tags": [
+          "products"
+        ],
+        "summary": "Product",
+        "operationId": "product_v1_products__hs__get",
+        "parameters": [
+          {
+            "name": "hs",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}$",
+              "title": "Hs"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/chat": {
       "post": {
         "tags": [
@@ -5554,6 +5618,156 @@
           "source_id"
         ],
         "title": "Population"
+      },
+      "ProductCountry": {
+        "properties": {
+          "iso2": {
+            "type": "string",
+            "title": "Iso2"
+          },
+          "value_usd": {
+            "type": "number",
+            "title": "Value Usd"
+          },
+          "share": {
+            "type": "number",
+            "title": "Share"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iso2",
+          "value_usd",
+          "share"
+        ],
+        "title": "ProductCountry"
+      },
+      "ProductDetail": {
+        "properties": {
+          "hs": {
+            "type": "string",
+            "title": "Hs"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "total_usd": {
+            "type": "number",
+            "title": "Total Usd"
+          },
+          "exporters": {
+            "items": {
+              "$ref": "#/components/schemas/ProductCountry"
+            },
+            "type": "array",
+            "title": "Exporters"
+          },
+          "importers": {
+            "items": {
+              "$ref": "#/components/schemas/ProductCountry"
+            },
+            "type": "array",
+            "title": "Importers"
+          },
+          "flows": {
+            "items": {
+              "$ref": "#/components/schemas/ProductFlowItem"
+            },
+            "type": "array",
+            "title": "Flows"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hs",
+          "label",
+          "category",
+          "year",
+          "total_usd",
+          "exporters",
+          "importers",
+          "flows",
+          "sources"
+        ],
+        "title": "ProductDetail"
+      },
+      "ProductFlowItem": {
+        "properties": {
+          "exporter": {
+            "type": "string",
+            "title": "Exporter"
+          },
+          "importer": {
+            "type": "string",
+            "title": "Importer"
+          },
+          "value_usd": {
+            "type": "number",
+            "title": "Value Usd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "exporter",
+          "importer",
+          "value_usd"
+        ],
+        "title": "ProductFlowItem"
+      },
+      "ProductList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProductSummary"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "ProductList"
+      },
+      "ProductSummary": {
+        "properties": {
+          "hs": {
+            "type": "string",
+            "title": "Hs"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hs",
+          "label",
+          "category"
+        ],
+        "title": "ProductSummary"
       },
       "ProfileGroup": {
         "properties": {

@@ -721,3 +721,21 @@ class CountryPartnerTrade(Base):
     top_exports: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
     top_imports: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
     source_ids: Mapped[list[str]] = mapped_column(JSONB)
+
+
+class ProductFlow(Base):
+    """spec 048 (v1.20): one curated HS4 product: world total, top exporters/importers and top exporter -> importer flows
+    (`etl product-flows` -> `import-product-flows`)."""
+
+    __tablename__ = "product_flows"
+
+    hs: Mapped[str] = mapped_column(CHAR(4), primary_key=True)
+    pos: Mapped[int] = mapped_column(Integer)  # curation order
+    label: Mapped[str] = mapped_column(Text)
+    category: Mapped[str] = mapped_column(Text)
+    year: Mapped[int] = mapped_column(Integer)
+    total_usd: Mapped[float] = mapped_column(Float)
+    exporters: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    importers: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    flows: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    source_ids: Mapped[list[str]] = mapped_column(JSONB)

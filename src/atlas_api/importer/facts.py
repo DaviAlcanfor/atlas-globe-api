@@ -58,6 +58,7 @@ from atlas_api.db.models import (
     Person,
     Polity,
     PolityWikipedia,
+    ProductFlow,
     Snapshot,
     Source,
     Subdivision,
@@ -348,6 +349,22 @@ def import_flag_history(session: Session, path: Path) -> int:
     rows = [{**x, "iso2": iso2, "pos": i} for iso2, xs in data["items"].items() if iso2 in known for i, x in enumerate(xs)]
     if rows:
         session.execute(insert(FlagHistory), rows)
+    session.flush()
+    return len(rows)
+
+
+def import_product_flows(session: Session, path: Path) -> int:
+    """spec 048: data_out/product_flows.json (etl product-flows) -> product_flows (rebuilt) + the BACI/MDIC source rows.
+    Touches only these. Order of the file = order of GET /v1/products."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    retrieved = datetime.fromisoformat(data["retrieved_at"])
+    for src in data["sources"]:
+        session.merge(Source(id=src["id"], title=src["title"], url=src["url"], license=src["license"], retrieved_at=retrieved))
+    ids = [x["id"] for x in data["sources"]]
+    session.execute(delete(ProductFlow))
+    rows = [{"hs": hs, "pos": i, "year": data["year"], "source_ids": ids, **x} for i, (hs, x) in enumerate(data["products"].items())]
+    if rows:
+        session.execute(insert(ProductFlow), rows)
     session.flush()
     return len(rows)
 

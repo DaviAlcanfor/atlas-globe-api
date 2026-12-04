@@ -25,6 +25,7 @@ from atlas_api.routers import (
     news,
     organizations,
     polities,
+    products,
     search,
     snapshots,
 )
@@ -65,7 +66,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
     )
     register_error_handlers(app)
     modules = [health, meta, countries, polities, snapshots, search, glossary, economy, ideologies, indicators, news,
-               live, organizations, explorations]
+               live, organizations, explorations, products]
     if get_settings().chat_enabled:  # chatbot is off in production for now (owner, 2026-11-18); CHAT_ENABLED=true turns it back on
         modules.append(chat)
     for module in modules:

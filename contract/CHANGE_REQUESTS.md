@@ -553,3 +553,20 @@ GET /v1/countries/{iso2}/flags -> CountryFlags    // unknown iso2 -> 404; no dat
 Data: Wikidata P41 with qualifiers P580/P582 (CC0 1.0); image files on Wikimedia Commons, licence PER FILE (the API claims none:
 clients credit "Wikimedia Commons" linking `commons_page_url`). Table `flag_history` (migration 0028, additive), `etl flag-history` +
 `import-flag-history`.
+
+## CR-022: curated products, who exports and imports them (spec 048, 2026-12-04; PLAN B1/B13/B14, onda 4)
+Additive; two new read-only endpoints. Exact shapes: `specs/048-product-flows.md` (API repo), "Contract delta".
+```
+ProductSummary { hs: string /* HS 2022, 4 digits */, label: string /* pt-BR heading, verbatim from MDIC/Secex NCM_SH (CC BY-ND 3.0: never reworded) */,
+                 category: "Energia"|"Minérios"|"Agricultura"|"Tecnologia"|"Indústria" }
+ProductCountry { iso2: string, value_usd: float, share: float /* of the world total of the product, 0..1 */ }
+ProductFlow    { exporter: string /* iso2 */, importer: string /* iso2 */, value_usd: float }
+ProductDetail  = ProductSummary + { year: int, total_usd: float /* world trade, every BACI code (also those without ISO2, e.g. Taiwan) */,
+                 exporters: ProductCountry[] /* top 15 by value */, importers: ProductCountry[] /* top 15 */,
+                 flows: ProductFlow[] /* top 30 exporter -> importer pairs, by value */, sources: Source[] }
+GET /v1/products       -> { items: ProductSummary[] }   // curated list (26 products), in curation order
+GET /v1/products/{hs}  -> ProductDetail                 // hs outside the list -> 404; not 4 digits -> 422
+```
+Data: BACI (CEPII, Etalab 2.0, HS22, 2024), the same file as spec 029; labels from MDIC/Secex (source ids `baci`, `mdic-sh`). Table
+`product_flows` (migration 0029, additive), `etl product-flows` + `import-product-flows`. Countries without an ISO2 in BACI (Taiwan is
+"Other Asia, nes") count in `total_usd` but never appear in `exporters`, `importers` or `flows`, so shares need not add up to 1.
