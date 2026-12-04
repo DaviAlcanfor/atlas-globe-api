@@ -244,7 +244,9 @@ def set_version(session: Session, part: str, digest: str) -> str:
     generated_at moves only on change."""
     session.merge(Meta(key=f"{part}_version", value=digest))
     session.flush()
-    parts = [session.get(Meta, f"{k}_version") for k in ("content", "facts", "fx", "news", "trade", "subdivisions", "nobel", "briefs", "polity_summaries", "product_flows")]  # news: every 6 h (spec 008); trade: spec 029; subdivisions: spec 024; nobel: spec 033; briefs: import-briefs; product_flows: spec 048; polity_summaries: spec 042 (was missing: its import never moved the ETag)
+    # every `<part>_version` row counts (sorted by key): a new import only has to call set_version, there is no list to forget
+    # (flag_history and polity_summaries were once missing from a fixed list: their imports never moved the ETag)
+    parts = session.scalars(select(Meta).where(Meta.key.like(r"%\_version", escape="\\"), Meta.key != "data_version").order_by(Meta.key)).all()
     blob = "|".join(m.value if m else "" for m in parts)
     version = hashlib.sha256(blob.encode()).hexdigest()[:16]
     cur = session.get(Meta, "data_version")
