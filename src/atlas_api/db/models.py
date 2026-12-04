@@ -636,6 +636,22 @@ class NobelPrize(Base):
     url: Mapped[str] = mapped_column(Text)
 
 
+class FlagHistory(Base):
+    """spec 047: one flag of a country with its period (`etl flag-history` -> `import-flag-history`). `image` = Commons file name;
+    pos = order of the list. A null year = Wikidata has no date for it."""
+
+    __tablename__ = "flag_history"
+
+    iso2: Mapped[str] = mapped_column(CHAR(2), ForeignKey("polities.iso2"), primary_key=True)
+    pos: Mapped[int] = mapped_column(Integer, primary_key=True)
+    label: Mapped[str] = mapped_column(Text)
+    image: Mapped[str] = mapped_column(Text)
+    start_year: Mapped[int | None] = mapped_column(Integer)
+    start_precision: Mapped[str | None] = mapped_column(Text)
+    end_year: Mapped[int | None] = mapped_column(Integer)
+    end_precision: Mapped[str | None] = mapped_column(Text)
+
+
 class Organization(Base):
     """spec 032: a curated organization (content/organizations.yaml); its id is a glossary term of kind membership."""
 

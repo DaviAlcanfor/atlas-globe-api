@@ -538,3 +538,18 @@ Additive; one new read-only endpoint. Exact shape: `specs/046-trade-by-partner.m
 GET /v1/countries/{iso2}/trade/{partner} -> PartnerTrade   // partner outside the country's top 10 -> 404
 ```
 Data: BACI (CEPII), Etalab 2.0, the same source as spec 029; no new collection.
+
+## CR-021: flag history (spec 047, 2026-12-04; PLAN B9)
+Additive; one new read-only endpoint. Exact shape: `specs/047-flag-history.md` (API repo), "Contract delta".
+```
+FlagPeriod   { label: string /* Wikidata pt media legend (P2096) when it exists, else the Commons file title */,
+               start_year: int|null, start_precision: Precision|null, end_year: int|null, end_precision: Precision|null,
+               /* null year = Wikidata has no date (never inferred); end_year null with start_year set = still in use */
+               image_url: string /* https://commons.wikimedia.org/wiki/Special:FilePath/<file>; append ?width=640 for a PNG thumbnail */,
+               commons_page_url: string /* the file's Commons page: licence and author of THAT file */ }
+CountryFlags { items: FlagPeriod[] /* dated ones by start_year, then undated ones */, sources: Source[] }
+GET /v1/countries/{iso2}/flags -> CountryFlags    // unknown iso2 -> 404; no data -> { items: [], sources: [] }
+```
+Data: Wikidata P41 with qualifiers P580/P582 (CC0 1.0); image files on Wikimedia Commons, licence PER FILE (the API claims none:
+clients credit "Wikimedia Commons" linking `commons_page_url`). Table `flag_history` (migration 0028, additive), `etl flag-history` +
+`import-flag-history`.

@@ -9,6 +9,7 @@ import logging
 import unicodedata
 from datetime import date, datetime, timedelta
 from typing import Any
+from urllib.parse import quote
 
 from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import Session, aliased, selectinload
@@ -23,6 +24,7 @@ from atlas_api.db.models import (
     CountryTrade,
     CurrencyStat,
     Event,
+    FlagHistory,
     FxRate,
     GlossaryTerm,
     HistoryEvent,
@@ -63,6 +65,7 @@ from atlas_api.schemas import (
     CompositionOut,
     CountryBriefOut,
     CountryEconomy,
+    CountryFlags,
     CountryIdeologies,
     CountryIdeology,
     CountryMembership,
@@ -77,6 +80,7 @@ from atlas_api.schemas import (
     CurrencyStats,
     EconomyCompare,
     EconomyIndicator,
+    FlagPeriod,
     Governed,
     HistoryItem,
     IdeologyDetail,
@@ -815,6 +819,19 @@ def list_live_events(s: Session, since: datetime, types: list[str]) -> LiveEvent
             "source": r.source}) for r in rows],
         fetched_at=fetched.value if fetched else None,
         sources=_sources(s, {r.source for r in rows}))
+# --- Flag history (spec 047) ---------------------------------------------------------------------------------------------
+COMMONS = "https://commons.wikimedia.org/wiki/"
+
+
+def country_flags(s: Session, iso2: str) -> CountryFlags:
+    rows = list(s.scalars(select(FlagHistory).where(FlagHistory.iso2 == iso2).order_by(FlagHistory.pos)))
+    items = [FlagPeriod(label=r.label, start_year=r.start_year, start_precision=r.start_precision,
+                        end_year=r.end_year, end_precision=r.end_precision,
+                        image_url=f"{COMMONS}Special:FilePath/{quote(r.image.replace(' ', '_'))}",
+                        commons_page_url=f"{COMMONS}File:{quote(r.image.replace(' ', '_'))}") for r in rows]
+    return CountryFlags(items=items, sources=_sources(s, {"wikidata-flags", "commons-flags"}) if items else [])
+
+
 # --- Nobel (spec 033) ----------------------------------------------------------------------------------------------------
 def country_nobel(s: Session, iso2: str) -> CountryNobel:
     rows = list(s.scalars(select(NobelPrize).where(

@@ -653,6 +653,49 @@
         }
       }
     },
+    "/v1/countries/{iso2}/flags": {
+      "get": {
+        "tags": [
+          "countries"
+        ],
+        "summary": "Get Flags",
+        "operationId": "get_flags_v1_countries__iso2__flags_get",
+        "parameters": [
+          {
+            "name": "iso2",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$",
+              "title": "Iso2"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountryFlags"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/countries/{iso2}/nobel": {
       "get": {
         "tags": [
@@ -2332,6 +2375,30 @@
         ],
         "title": "CountryEconomy"
       },
+      "CountryFlags": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FlagPeriod"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "sources"
+        ],
+        "title": "CountryFlags"
+      },
       "CountryHistory": {
         "properties": {
           "summary": {
@@ -3363,6 +3430,89 @@
           "altitude"
         ],
         "title": "ExplorationView"
+      },
+      "FlagPeriod": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "start_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Year"
+          },
+          "start_precision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "exact",
+                  "circa",
+                  "decade",
+                  "century"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Precision"
+          },
+          "end_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Year"
+          },
+          "end_precision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "exact",
+                  "circa",
+                  "decade",
+                  "century"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Precision"
+          },
+          "image_url": {
+            "type": "string",
+            "title": "Image Url"
+          },
+          "commons_page_url": {
+            "type": "string",
+            "title": "Commons Page Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "start_year",
+          "start_precision",
+          "end_year",
+          "end_precision",
+          "image_url",
+          "commons_page_url"
+        ],
+        "title": "FlagPeriod"
       },
       "GlossaryList": {
         "properties": {
