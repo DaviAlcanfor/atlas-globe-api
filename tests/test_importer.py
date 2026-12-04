@@ -96,3 +96,7 @@ def test_fx_part_changes_data_version(session: Session) -> None:  # spec 009: th
     before = set_version(session, "fx", "a")
     assert set_version(session, "fx", "b") != before
     assert set_version(session, "fx", "b") == set_version(session, "fx", "b")
+    # any import that calls set_version moves the ETag, even a part nobody listed anywhere (flag_history, spec 047)
+    base = set_version(session, "flag_history", "x")
+    assert set_version(session, "flag_history", "y") != base
+    assert set_version(session, "some_future_part", "1") != set_version(session, "some_future_part", "2")
