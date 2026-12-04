@@ -12,6 +12,7 @@ from atlas_api.schemas import (
     CountryHistory,
     CountryIdeologies,
     CountryList,
+    CountryFlags,
     CountryNobel,
     CountryOrganizations,
     CountryProfile,
@@ -141,6 +142,13 @@ def get_tech(db: DbSession, iso2: Annotated[str, Path(pattern=r"^[A-Z]{2}$")]) -
     if t is None:  # no BACI data: empty lists, not 404 (the country exists)
         return CountryTechOut(year=None, products=[], sources=[])
     return t
+
+
+@router.get("/{iso2}/flags")  # spec 047, CR-021 proposal
+def get_flags(db: DbSession, iso2: Annotated[str, Path(pattern=r"^[A-Z]{2}$")]) -> CountryFlags:
+    if not queries.country_exists(db, iso2):
+        raise NotFoundError(f"Unknown country {iso2}")
+    return queries.country_flags(db, iso2)
 
 
 @router.get("/{iso2}/nobel")  # spec 033, CR-014 proposal

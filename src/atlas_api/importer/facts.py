@@ -37,6 +37,7 @@ from atlas_api.db.models import (
     CountryTechTrade,
     CountryTrade,
     CurrencyStat,
+    FlagHistory,
     FxRate,
     GlossaryTerm,
     HistoryEvent,
@@ -331,6 +332,22 @@ def import_nobel(session: Session, path: Path) -> int:
             for x in data["items"]]
     if rows:
         session.execute(insert(NobelPrize), rows)
+    session.flush()
+    return len(rows)
+
+
+def import_flag_history(session: Session, path: Path) -> int:
+    """spec 047: data_out/flag_history.json (etl flag-history) -> flag_history (rebuilt) + its two source rows. Touches only these.
+    Countries that are not polities are skipped."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    for src in data["sources"]:
+        session.merge(Source(id=src["id"], title=src["title"], url=src["url"], license=src["license"],
+                             retrieved_at=datetime.fromisoformat(src["retrieved_at"])))
+    known = set(session.scalars(select(Polity.iso2).where(Polity.iso2.is_not(None))))
+    session.execute(delete(FlagHistory))
+    rows = [{**x, "iso2": iso2, "pos": i} for iso2, xs in data["items"].items() if iso2 in known for i, x in enumerate(xs)]
+    if rows:
+        session.execute(insert(FlagHistory), rows)
     session.flush()
     return len(rows)
 

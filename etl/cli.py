@@ -16,6 +16,7 @@ from etl.restcountries import pipeline as restcountries
 from etl.restcountries.client import RestCountriesError
 from etl.undp import pipeline as undp
 from etl.wikidata import events as wikidata_events
+from etl.wikidata import flags as wikidata_flags
 from etl.wikidata import ideologies as wikidata_ideologies
 from etl.wikidata import languages as wikidata_languages
 from etl.wikidata import leaders as wikidata_leaders
@@ -33,7 +34,7 @@ COMMANDS: dict[str, Callable[[], None]] = {
     "wikidata-languages": wikidata_languages.run, "undp": undp.run, "fx": fx.run,
     "wikipedia-history": wikipedia_history.run, "cliopatria": cliopatria.run, "ai-summaries": ai_summaries.run, "news": news.run, "baci": baci.run,
     "gdl-shdi": gdl.run, "subdivision-heads": wikipedia_heads.run, "live-events": live.run, "nobel": nobel.run,
-    "wikipedia-polities": wikipedia_polities.run,
+    "wikipedia-polities": wikipedia_polities.run, "flag-history": wikidata_flags.run,
 }
 
 

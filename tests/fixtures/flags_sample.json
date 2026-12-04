@@ -1,0 +1,230 @@
+{
+ "note": "BR and TR rows recorded from WDQS 2026-12-04; the 'Flag of Test.svg' row is synthetic",
+ "rows": [
+  {
+   "end": {
+    "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+    "type": "literal",
+    "value": "1968-05-28T00:00:00Z"
+   },
+   "endp": {
+    "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+    "type": "literal",
+    "value": "11"
+   },
+   "start": {
+    "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+    "type": "literal",
+    "value": "1960-04-14T00:00:00Z"
+   },
+   "startp": {
+    "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+    "type": "literal",
+    "value": "11"
+   },
+   "c": {
+    "type": "uri",
+    "value": "http://www.wikidata.org/entity/Q155"
+   },
+   "flag": {
+    "type": "uri",
+    "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Flag%20of%20Brazil%20%281960%E2%80%931968%29.svg"
+   },
+   "rank": {
+    "type": "uri",
+    "value": "http://wikiba.se/ontology#NormalRank"
+   }
+  },
+  {
+   "c": {
+    "type": "uri",
+    "value": "http://www.wikidata.org/entity/Q155"
+   },
+   "flag": {
+    "type": "uri",
+    "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Flag%20of%20Brazil%20%281853-1889%29.svg"
+   },
+   "rank": {
+    "type": "uri",
+    "value": "http://wikiba.se/ontology#NormalRank"
+   }
+  },
+  {
+   "end": {
+    "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+    "type": "literal",
+    "value": "1992-05-11T00:00:00Z"
+   },
+   "endp": {
+    "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+    "type": "literal",
+    "value": "11"
+   },
+   "start": {
+    "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+    "type": "literal",
+    "value": "1968-05-28T00:00:00Z"
+   },
+   "startp": {
+    "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+    "type": "literal",
+    "value": "11"
+   },
+   "c": {
+    "type": "uri",
+    "value": "http://www.wikidata.org/entity/Q155"
+   },
+   "flag": {
+    "type": "uri",
+    "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Flag%20of%20Brazil%20%281968%E2%80%931992%29.svg"
+   },
+   "rank": {
+    "type": "uri",
+    "value": "http://wikiba.se/ontology#NormalRank"
+   }
+  },
+  {
+   "end": {
+    "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+    "type": "literal",
+    "value": "1889-11-19T00:00:00Z"
+   },
+   "endp": {
+    "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+    "type": "literal",
+    "value": "11"
+   },
+   "start": {
+    "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+    "type": "literal",
+    "value": "1889-11-15T00:00:00Z"
+   },
+   "startp": {
+    "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+    "type": "literal",
+    "value": "11"
+   },
+   "c": {
+    "type": "uri",
+    "value": "http://www.wikidata.org/entity/Q155"
+   },
+   "flag": {
+    "type": "uri",
+    "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Flag%20of%20Brazil%20%28November%201889%29.svg"
+   },
+   "rank": {
+    "type": "uri",
+    "value": "http://wikiba.se/ontology#NormalRank"
+   }
+  },
+  {
+   "end": {
+    "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+    "type": "literal",
+    "value": "1960-04-14T00:00:00Z"
+   },
+   "endp": {
+    "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+    "type": "literal",
+    "value": "11"
+   },
+   "start": {
+    "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+    "type": "literal",
+    "value": "1889-11-19T00:00:00Z"
+   },
+   "startp": {
+    "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+    "type": "literal",
+    "value": "11"
+   },
+   "c": {
+    "type": "uri",
+    "value": "http://www.wikidata.org/entity/Q155"
+   },
+   "flag": {
+    "type": "uri",
+    "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Flag%20of%20Brazil%20%281889%E2%80%931960%29.svg"
+   },
+   "rank": {
+    "type": "uri",
+    "value": "http://wikiba.se/ontology#NormalRank"
+   }
+  },
+  {
+   "start": {
+    "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+    "type": "literal",
+    "value": "1992-05-11T00:00:00Z"
+   },
+   "startp": {
+    "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+    "type": "literal",
+    "value": "11"
+   },
+   "c": {
+    "type": "uri",
+    "value": "http://www.wikidata.org/entity/Q155"
+   },
+   "flag": {
+    "type": "uri",
+    "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Flag%20of%20Brazil.svg"
+   },
+   "rank": {
+    "type": "uri",
+    "value": "http://wikiba.se/ontology#PreferredRank"
+   }
+  },
+  {
+   "c": {
+    "type": "uri",
+    "value": "http://www.wikidata.org/entity/Q43"
+   },
+   "flag": {
+    "type": "uri",
+    "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Flag%20of%20Turkey.svg"
+   },
+   "rank": {
+    "type": "uri",
+    "value": "http://wikiba.se/ontology#NormalRank"
+   }
+  },
+  {
+   "c": {
+    "type": "uri",
+    "value": "http://www.wikidata.org/entity/Q155"
+   },
+   "flag": {
+    "type": "uri",
+    "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Flag%20of%20Brazil%20%281822%E2%80%931853%29.svg"
+   },
+   "rank": {
+    "type": "uri",
+    "value": "http://wikiba.se/ontology#NormalRank"
+   }
+  },
+  {
+   "c": {
+    "type": "uri",
+    "value": "http://www.wikidata.org/entity/Q155"
+   },
+   "flag": {
+    "type": "uri",
+    "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Flag%20of%20Test.svg"
+   },
+   "rank": {
+    "value": "http://wikiba.se/ontology#NormalRank"
+   },
+   "start": {
+    "value": "1810-01-01T00:00:00Z"
+   },
+   "startp": {
+    "value": "8"
+   },
+   "legend": {
+    "value": "Bandeira de teste",
+    "xml:lang": "pt-br"
+   }
+  }
+ ]
+}
