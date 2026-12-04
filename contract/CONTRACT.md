@@ -1,5 +1,5 @@
 # Atlas API contract v1 (FROZEN)
-Version: 1.19 (latest: v1.19 flag history, v1.18 trade with one partner, v1.17 guided explorations, see the end; v1.16 Wikipedia summaries; v1.15 tech trade; v1.11-v1.14 organizations, Nobel, live events, chat modes; base 1.2 additive over 1.1; part A = CR-003: languages_spoken, profile, economy, currencies; approved by the owner 2026-11-12)
+Version: 1.20 (latest: v1.20 products, v1.19 flag history, v1.18 trade with one partner, v1.17 guided explorations, see the end; v1.16 Wikipedia summaries; v1.15 tech trade; v1.11-v1.14 organizations, Nobel, live events, chat modes; base 1.2 additive over 1.1; part A = CR-003: languages_spoken, profile, economy, currencies; approved by the owner 2026-11-12)
 
 Status: FROZEN. Neither the API agent nor the web agent may edit this file.
 If you find a problem, stop, describe it in `contract/CHANGE_REQUESTS.md`
@@ -497,3 +497,20 @@ GET /v1/countries/{iso2}/flags -> CountryFlags    // unknown iso2 -> 404; no dat
 Data: Wikidata P41 with qualifiers P580/P582 (CC0 1.0); image files on Wikimedia Commons, licence PER FILE (the API claims none:
 clients credit "Wikimedia Commons" linking `commons_page_url`). Table `flag_history` (migration 0028, additive), `etl flag-history` +
 `import-flag-history`.
+
+## v1.20 (CR-022, applied 2026-12-04 on the owner's instruction): who produces what (products)
+Additive; two new read-only endpoints. Exact shapes: `specs/048-product-flows.md` (API repo), "Contract delta".
+```
+ProductSummary { hs: string /* HS 2022, 4 digits */, label: string /* pt-BR heading, verbatim from MDIC/Secex NCM_SH (CC BY-ND 3.0: never reworded) */,
+                 category: "Energia"|"Minérios"|"Agricultura"|"Tecnologia"|"Indústria" }
+ProductCountry { iso2: string, value_usd: float, share: float /* of the world total of the product, 0..1 */ }
+ProductFlow    { exporter: string /* iso2 */, importer: string /* iso2 */, value_usd: float }
+ProductDetail  = ProductSummary + { year: int, total_usd: float /* world trade, every BACI code (also those without ISO2, e.g. Taiwan) */,
+                 exporters: ProductCountry[] /* top 15 by value */, importers: ProductCountry[] /* top 15 */,
+                 flows: ProductFlow[] /* top 30 exporter -> importer pairs, by value */, sources: Source[] }
+GET /v1/products       -> { items: ProductSummary[] }   // curated list (26 products), in curation order
+GET /v1/products/{hs}  -> ProductDetail                 // hs outside the list -> 404; not 4 digits -> 422
+```
+Data: BACI (CEPII, Etalab 2.0, HS22, 2024), the same file as spec 029; labels from MDIC/Secex (source ids `baci`, `mdic-sh`). Table
+`product_flows` (migration 0029, additive), `etl product-flows` + `import-product-flows`. Countries without an ISO2 in BACI (Taiwan is
+"Other Asia, nes") count in `total_usd` but never appear in `exporters`, `importers` or `flows`, so shares need not add up to 1.
