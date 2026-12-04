@@ -36,6 +36,7 @@ Regras:
 | 045 | [Explorações guiadas servidas pela API](045-editorial-explorations.md) | v1.17 | done local (deploy pendente) |
 | 046 | [Comércio por parceiro](046-trade-by-partner.md) | v1.18 | done local (deploy pendente) |
 | 047 | [História da bandeira](047-flag-history.md) | v1.19 (CR-021) | in progress (API em PR) |
+| 048 | [Quem produz o quê](048-product-flows.md) | CR-022 | in progress (API em PR) |
 
 001, 002, 013 e 014 são só do web. Plano de execução, checklist e avaliação de stack: `atlas-web/specs/PLAN.md` e `atlas-web/specs/ADR-001-stack.md`.
 

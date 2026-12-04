@@ -25,6 +25,7 @@ from atlas_api.db.models import (
     CurrencyStat,
     Event,
     FlagHistory,
+    ProductFlow,
     FxRate,
     GlossaryTerm,
     HistoryEvent,
@@ -81,6 +82,9 @@ from atlas_api.schemas import (
     EconomyCompare,
     EconomyIndicator,
     FlagPeriod,
+    ProductDetail,
+    ProductList,
+    ProductSummary,
     Governed,
     HistoryItem,
     IdeologyDetail,
@@ -830,6 +834,21 @@ def country_flags(s: Session, iso2: str) -> CountryFlags:
                         image_url=f"{COMMONS}Special:FilePath/{quote(r.image.replace(' ', '_'))}",
                         commons_page_url=f"{COMMONS}File:{quote(r.image.replace(' ', '_'))}") for r in rows]
     return CountryFlags(items=items, sources=_sources(s, {"wikidata-flags", "commons-flags"}) if items else [])
+
+
+# --- Product flows (spec 048) --------------------------------------------------------------------------------------------
+def list_products(s: Session) -> ProductList:
+    rows = s.scalars(select(ProductFlow).order_by(ProductFlow.pos))
+    return ProductList(items=[ProductSummary(hs=r.hs, label=r.label, category=r.category) for r in rows])
+
+
+def get_product(s: Session, hs: str) -> ProductDetail | None:
+    r = s.get(ProductFlow, hs)
+    if r is None:
+        return None
+    return ProductDetail.model_validate({
+        "hs": r.hs, "label": r.label, "category": r.category, "year": r.year, "total_usd": r.total_usd,
+        "exporters": r.exporters, "importers": r.importers, "flows": r.flows, "sources": _sources(s, set(r.source_ids))})
 
 
 # --- Nobel (spec 033) ----------------------------------------------------------------------------------------------------
